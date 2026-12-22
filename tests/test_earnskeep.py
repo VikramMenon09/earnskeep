@@ -376,6 +376,8 @@ print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "re
 
     def stop_midway(self, sig, body, expect):
         """Start the real tool, wait for work to begin, send a signal, and see what is left."""
+        for old in self.dir.glob("pid-*"):  # else the wait below ends before this round starts
+            old.unlink()
         self.fake(body)
         Path("earnskeep.toml").write_text(f'[[task]]\nname="t"\nprompt="p"\nexpect=[{expect}]')
         tool = subprocess.Popen([sys.executable, ek.__file__, "run", str(self.skill), "--model", "m", "--confirm", "8"],

@@ -64,13 +64,15 @@ function choose(n, k) { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k +
 function resize() {
   const luck = 1 / choose(2 * size.runs, size.runs) ** size.tasks, total = size.tasks * size.runs * 2;
   const enough = luck <= 0.025, pct = luck < 0.001 ? "under 0.1%" : `${(luck * 100).toPrecision(2).replace(/\.0$/, "")}%`;
+  const over = k => total / size[k] * (size[k] + 1) > cap;
+  const capped = Object.keys(size).some(k => size[k] < most[k] && over(k));
   const out = $(".outcome");
   out.replaceChildren(Object.assign(document.createElement("strong"), { textContent: enough ? "Big enough to settle it" : "Too small" }),
-    `${total} Claude runs. ` + (enough ? `A perfect score would be luck ${pct} of the time.` : `Even a perfect score would be luck ${pct} of the time, so the answer would be “can’t tell”.`) + (total === cap ? " It won’t go past 48 unless you raise the limit." : ""));
+    `${total} Claude runs. ` + (enough ? `A perfect score would be luck ${pct} of the time.` : `Even a perfect score would be luck ${pct} of the time, so the answer would be “can’t tell”.`) + (capped ? " It won’t go past 48 unless you raise the limit." : ""));
   for (const k in size) $("#" + k).textContent = size[k];
   document.querySelectorAll("[data-step]").forEach(b => {
     const next = size[b.dataset.step] + +b.dataset.by;
-    b.disabled = next < 1 || next > most[b.dataset.step] || total / size[b.dataset.step] * next > cap;
+    b.disabled = next < 1 || next > most[b.dataset.step] || (+b.dataset.by > 0 && over(b.dataset.step));
   });
 }
 document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { size[b.dataset.step] += +b.dataset.by; resize(); });

@@ -18,10 +18,10 @@ colors:
 typography:
   display:
     fontFamily: "Hepta Slab, Georgia, serif"
-    fontSize: "clamp(2.45rem, 6.1vw, 5.6rem)"
+    fontSize: "clamp(2.35rem, 5.8vw, 5.4rem)"
     fontWeight: 800
     lineHeight: 0.98
-    letterSpacing: "-0.025em"
+    letterSpacing: "0"
   headline:
     fontFamily: "Hepta Slab, Georgia, serif"
     fontSize: "clamp(1.9rem, 4.2vw, 3.4rem)"
@@ -184,7 +184,7 @@ A sunlit farm palette used at full strength, with soil brown doing the work that
 **Character:** Blocky, sun-baked slab against an open, unusually readable sans. All three are self-hosted variable fonts.
 
 ### Hierarchy
-- **Display** (800, fluid to 5.6rem, 0.98): the one page headline.
+- **Display** (800, fluid to 5.4rem, 0.98): the one page headline.
 - **Headline** (700, fluid to 3.4rem, 1.08): one per field. Balanced wrapping.
 - **Verdict** (800, fluid to 3.4rem, 0.98): the answer on the path. The answer definitions use a close relative at weight 750.
 - **Title** (650, 1.45rem, 1.2): a step or an install route.
@@ -197,7 +197,7 @@ A sunlit farm palette used at full strength, with soil brown doing the work that
 ### Named Rules
 **The Slab Speaks Rule.** Hepta Slab carries headings, verdicts, counts, quoted replies and lead phrases. Atkinson carries everything that explains them.
 
-**The Tighter When Bigger Rule.** Slab tracking runs from -0.01em at label size to -0.035em on verdicts. The page headline stops at -0.025em so its serifs don't fuse.
+**The Tighter When Bigger Rule.** Slab tracking runs from -0.01em at label size to -0.035em on verdicts. The page headline uses 0 so its serifs don't fuse.
 
 ## Layout
 
