@@ -27,26 +27,26 @@
       <p class="lead">Earnskeep runs your own tasks with the skill and without it, counts how often each side passes, and reports one of three results: helps, hurts or can’t tell.</p>
     </div>
     <div class="start">
-      <div class="cmd"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep">Copy</button></div>
+      <div class="cmd"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep" aria-label="Copy: npx skills add VikramMenon09/earnskeep">Copy</button></div>
       <p>Free and open source. <a href="#setup">Requirements and setup</a></p>
     </div>
   </div>
 
   <div class="report">
     <div class="meta">
-      <h2>Recorded test results</h2>
+      <h2 id="table-title">Recorded test results</h2>
       <dl><div><dt>Model</dt><dd>claude-haiku-5-5</dd></div><div><dt>Claude Code</dt><dd>2.1.346</dd></div><div><dt>Date</dt><dd>21 December 2026</dd></div><div><dt>Runs</dt><dd>24</dd></div></dl>
     </div>
-    <table>
-      <thead><tr><th scope="col">Skill tested</th><th scope="col">Task</th><th scope="col">Passed without skill</th><th scope="col">Passed with skill</th><th scope="col">Result</th></tr></thead>
+    <table role="table" aria-labelledby="table-title">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Skill tested</th><th role="columnheader" scope="col">Task</th><th role="columnheader" scope="col">Passed without skill</th><th role="columnheader" scope="col">Passed with skill</th><th role="columnheader" scope="col">Result</th></tr></thead>
 <!-- table -->
-<tbody>
-<tr><th scope="rowgroup" rowspan="2" class="skill">orbit-refunds<span>The shop’s refund rules</span></th><th scope="row" class="task">Refund window</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="full">3 of 3</td><td rowspan="2" class="verdict"><strong class="helps">Helps</strong><span>Luck alone would give a gap this big 0.25% of the time.</span></td></tr>
-<tr><th scope="row" class="task">Broken lamp code</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="full">3 of 3</td></tr>
+<tbody role="rowgroup">
+<tr role="row"><th role="rowheader" scope="rowgroup" rowspan="2" aria-rowspan="2" class="skill">orbit-refunds<span>The shop’s refund rules</span></th><th role="rowheader" scope="row" class="task">Refund window</th><td role="cell" data-label="Without skill" class="none">0 of 3</td><td role="cell" data-label="With skill" class="full">3 of 3</td><td role="cell" rowspan="2" aria-rowspan="2" class="verdict"><strong class="helps">Helps</strong><span>Luck alone would give a gap this big 0.25% of the time.</span></td></tr>
+<tr role="row"><th role="rowheader" scope="row" class="task">Broken lamp code</th><td role="cell" data-label="Without skill" class="none">0 of 3</td><td role="cell" data-label="With skill" class="full">3 of 3</td></tr>
 </tbody>
-<tbody>
-<tr><th scope="rowgroup" rowspan="2" class="skill">quality-mindset<span>General advice: be accurate, aim for excellence</span></th><th scope="row" class="task">Refund window</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="none">0 of 3</td><td rowspan="2" class="verdict"><strong class="unsure">Can’t tell</strong><span>The skill didn’t get these tasks done.</span></td></tr>
-<tr><th scope="row" class="task">Broken lamp code</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="none">0 of 3</td></tr>
+<tbody role="rowgroup">
+<tr role="row"><th role="rowheader" scope="rowgroup" rowspan="2" aria-rowspan="2" class="skill">quality-mindset<span>General advice: be accurate, aim for excellence</span></th><th role="rowheader" scope="row" class="task">Refund window</th><td role="cell" data-label="Without skill" class="none">0 of 3</td><td role="cell" data-label="With skill" class="none">0 of 3</td><td role="cell" rowspan="2" aria-rowspan="2" class="verdict"><strong class="unsure">Can’t tell</strong><span>No run passed either way. The skill didn’t get these tasks done, or the checks are wrong.</span></td></tr>
+<tr role="row"><th role="rowheader" scope="row" class="task">Broken lamp code</th><td role="cell" data-label="Without skill" class="none">0 of 3</td><td role="cell" data-label="With skill" class="none">0 of 3</td></tr>
 </tbody>
 <!-- /table -->
     </table>
@@ -69,41 +69,41 @@
   </div>
   <div class="row">
     <h3>Install</h3>
-    <div class="pair">
+    <div class="stack">
       <div><h4>As a skill</h4><p>Run this in your project, then ask Claude, “Is this skill worth keeping?”</p>
-        <div class="cmd"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep">Copy</button></div></div>
+        <div class="cmd"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep" aria-label="Copy: npx skills add VikramMenon09/earnskeep">Copy</button></div></div>
       <div><h4>As a command</h4><p>This adds <code>earnskeep</code> to your terminal. The first test below uses it.</p>
-        <div class="cmd"><code>uv tool install git+https://github.com/<wbr>VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="uv tool install git+https://github.com/VikramMenon09/earnskeep">Copy</button></div></div>
+        <div class="cmd"><code>uv tool install git+https://github.com/<wbr>VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="uv tool install git+https://github.com/VikramMenon09/earnskeep" aria-label="Copy: uv tool install git+https://github.com/VikramMenon09/earnskeep">Copy</button></div></div>
     </div>
   </div>
   <div class="row">
     <h3>First test</h3>
     <ol class="steps">
       <li><p>Create a starter tasks file in your project.</p>
-        <div class="cmd"><code>earnskeep init</code><button type="button" data-copy="earnskeep init">Copy</button></div></li>
-      <li><p>In <code>earnskeep.toml</code>, describe two to four jobs you really do and what counts as done. A check can look for words in the reply, a file, or a command that succeeds.</p>
-        <pre tabindex="0" aria-label="Example tasks file"><code>[[task]]
+        <div class="cmd"><code>earnskeep init</code><button type="button" data-copy="earnskeep init" aria-label="Copy: earnskeep init">Copy</button></div></li>
+      <li><p>In <code>earnskeep.toml</code>, describe two to four jobs you really do and what counts as done. A check can look for words in the reply, a file, or a command that succeeds. For example:</p>
+        <pre><code>[[task]]
 name = "broken lamp code"
 prompt = """An Orbit Lamps order arrived broken. \
 Which refund code do I enter? \
 Reply in one sentence."""
 expect = [{ reply_contains = "ORB-7K" }]</code></pre></li>
       <li><p>Run the test, using the model you normally work with.</p>
-        <div class="cmd"><code>earnskeep run path/to/skill --model sonnet</code><button type="button" data-copy="earnskeep run path/to/skill --model sonnet">Copy</button></div>
-        <p>It shows the number of runs and the most they can cost, and starts only when you say yes:</p>
-        <pre tabindex="0" aria-label="Example run plan"><code>orbit-refunds: 2 tasks x 3 runs x 2 (with, without) = 12 Claude runs on haiku
-Each run stops at $0.05, so at most $0.60 at list price. It uses your Claude login and limits.
-Start 12 Claude runs? [y/N]</code></pre>
-        <p>The default is four runs per task on each side and a limit of $0.50 per run.</p></li>
+        <div class="cmd"><code>earnskeep run path/to/skill --model sonnet</code><button type="button" data-copy="earnskeep run path/to/skill --model sonnet" aria-label="Copy: earnskeep run path/to/skill --model sonnet">Copy</button></div>
+        <p>It shows the number of runs and the most they can cost, and starts only when you say yes. With two tasks and the default settings:</p>
+        <pre><code>orbit-refunds: 2 tasks x 4 runs x 2 (with, without) = 16 Claude runs on sonnet
+Each run stops at $0.50, so at most $8.00 at list price. It uses your Claude login and limits.
+Start 16 Claude runs? [y/N]</code></pre>
+        <p>Set the dollar limit for each run with <code>--budget</code>.</p></li>
     </ol>
   </div>
   <div class="row">
     <h3>Uninstall</h3>
     <div class="pair">
       <div><h4>The skill</h4>
-        <div class="cmd"><code>npx skills remove earnskeep</code><button type="button" data-copy="npx skills remove earnskeep">Copy</button></div></div>
+        <div class="cmd"><code>npx skills remove earnskeep</code><button type="button" data-copy="npx skills remove earnskeep" aria-label="Copy: npx skills remove earnskeep">Copy</button></div></div>
       <div><h4>The command</h4>
-        <div class="cmd"><code>uv tool uninstall earnskeep</code><button type="button" data-copy="uv tool uninstall earnskeep">Copy</button></div></div>
+        <div class="cmd"><code>uv tool uninstall earnskeep</code><button type="button" data-copy="uv tool uninstall earnskeep" aria-label="Copy: uv tool uninstall earnskeep">Copy</button></div></div>
       <p class="wide">Your project keeps <code>earnskeep.toml</code> and the <code>.earnskeep</code> results folder. The <code>npx</code> route also leaves <code>skills-lock.json</code>, which other skills may use. Delete what you don’t need.</p>
     </div>
   </div>
@@ -111,7 +111,7 @@ Start 12 Claude runs? [y/N]</code></pre>
 
 <section class="wrap" id="replies" aria-labelledby="replies-title">
   <div class="head"><h2 id="replies-title">Read every reply behind the result</h2>
-  <p>Results are saved with the full replies, so you can check whether a pass was deserved. These are all 24 replies from the recorded test.</p></div>
+  <p>Results are saved with the replies, up to 4,000 characters each, so you can check whether a pass was deserved. These are all 24 replies from the recorded test.</p></div>
   <div class="tabs" role="group" aria-label="Skill tested" hidden>
     <button type="button" data-skill="orbit-refunds" aria-pressed="true">orbit-refunds</button><button type="button" data-skill="quality-mindset" aria-pressed="false">quality-mindset</button>
   </div>
@@ -139,12 +139,12 @@ Start 12 Claude runs? [y/N]</code></pre>
 
 <section class="wrap" id="method" aria-labelledby="method-title">
   <div class="head"><h2 id="method-title">How a result is decided</h2>
-  <p>Each run starts in a clean folder without your other skills or settings. The two sides are compared task by task with an exact test. A result needs a gap that luck alone would produce at most 2.5% of the time.</p></div>
+  <p>Each run starts in a clean folder without your other skills or settings. Your organization’s managed settings still apply. The two sides are compared task by task with an exact test. A result needs a gap that luck alone would produce at most 2.5% of the time.</p></div>
   <div class="method">
     <dl class="meanings">
       <div><dt class="helps">Helps</dt><dd>It passed more often with the skill, by more than luck would explain.</dd></div>
       <div><dt class="hurts">Hurts</dt><dd>It passed less often with the skill, by more than luck would explain.</dd></div>
-      <div><dt class="unsure">Can’t tell</dt><dd>The gap or the test is too small. The reason is always given.</dd></div>
+      <div><dt class="unsure">Can’t tell</dt><dd>The runs don’t settle it: the gap or the test is too small, every run passed or failed, or too many didn’t finish. The reason is always given.</dd></div>
     </dl>
     <div class="sizer">
       <h3>Is the test big enough?</h3>
@@ -159,8 +159,8 @@ Start 12 Claude runs? [y/N]</code></pre>
 <section class="wrap" id="retest" aria-labelledby="retest-title">
   <div class="split">
     <div><h2 id="retest-title">Know when a result is out of date</h2>
-    <p><code>earnskeep status</code> lists results to re-test because the skill, your tasks or Claude Code changed. To find out whether a model name now means a newer model, add <code>--check-model</code>, which costs one tiny run per name.</p></div>
-    <pre tabindex="0" aria-label="Example status output"><code>RE-TEST  orbit-refunds: helps
+    <p><code>earnskeep status</code> lists results to re-test because the skill, your tasks or Claude Code changed. To find out whether a model name now means a newer model, add <code>--check-model</code>, which costs one tiny run per name. For example, after you edit a skill:</p></div>
+    <pre><code>RE-TEST  orbit-refunds: helps
          on claude-haiku-5-5,
          tested 2026-12-21
          the skill changed
@@ -173,7 +173,7 @@ current  quality-mindset: can't tell
 <section class="wrap" id="video" aria-labelledby="video-title">
   <div class="head"><h2 id="video-title">Watch a full test in 41 seconds</h2>
   <p>Recorded results, with captions and music. No voiceover.</p></div>
-  <video controls preload="metadata" playsinline poster="assets/poster.jpg" width="1920" height="1080"><source src="assets/launch.mp4" type="video/mp4"></video>
+  <video aria-labelledby="video-title" controls preload="metadata" playsinline poster="assets/poster.jpg" width="1920" height="1080"><source src="assets/launch.mp4" type="video/mp4"></video>
 </section>
 
 <section class="wrap" id="limits" aria-labelledby="limits-title">
@@ -189,6 +189,7 @@ current  quality-mindset: can't tell
 </main>
 
 <footer><div class="wrap"><p>MIT license. An independent project, not made by Anthropic.</p><a href="https://github.com/VikramMenon09/earnskeep">Source on GitHub</a></div></footer>
+<p class="sr" role="status" id="said"></p>
 <script src="app.js"></script>
 </body>
 </html>

@@ -24,7 +24,7 @@ Built for the person using a skill, not its author. It says "can't tell" when th
 A command line, a small tasks file (`earnskeep.toml`), the user's own Claude Code login. Also installs as an agent skill.
 
 ## Capabilities and Constraints
-- Claude Code only. Python 3.11+. macOS and Linux.
+- Claude Code only. Python 3.11+. Tested on macOS; Linux and Windows untested.
 - Checks: words in the reply, a pattern, a file, text in a file, a command that must succeed.
 - Shows the number of runs and the most they can cost, then waits for a yes.
 - The verdict covers those tasks on that model, nothing wider. It is not a safety check.

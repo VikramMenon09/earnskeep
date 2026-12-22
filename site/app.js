@@ -1,9 +1,9 @@
 const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
 
 all("[data-copy]").forEach(b => b.onclick = async () => {
-  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
-  catch { getSelection().selectAllChildren(b.previousElementSibling); b.textContent = "Selected"; }
-  setTimeout(() => b.textContent = "Copy", 1800);
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; $("#said").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(b.previousElementSibling); b.textContent = "Selected"; $("#said").textContent = "Couldn’t copy. The command is selected."; }
+  setTimeout(() => { b.textContent = "Copy"; $("#said").textContent = ""; }, 1800);
 });
 
 function show(skill) {
@@ -26,9 +26,9 @@ function resize() {
     `${total} Claude runs. ` + (enough ? `A perfect score would be luck ${pct} of the time.` : `Even a perfect score would be luck ${pct} of the time, so the result would be “can’t tell”.`) + (capped ? " It won’t go past 48 runs unless you raise the limit." : ""));
   for (const k in size) {
     $("#" + k).textContent = size[k];
-    $(`[data-step=${k}][data-by="-1"]`).disabled = size[k] === 1;
-    $(`[data-step=${k}][data-by="1"]`).disabled = size[k] === most[k] || over(k);
+    $(`[data-step=${k}][data-by="-1"]`).ariaDisabled = size[k] === 1;
+    $(`[data-step=${k}][data-by="1"]`).ariaDisabled = size[k] === most[k] || over(k);
   }
 }
-all("[data-step]").forEach(b => b.onclick = () => { size[b.dataset.step] += +b.dataset.by; resize(); });
+all("[data-step]").forEach(b => b.onclick = () => { if (b.ariaDisabled === "true") return; size[b.dataset.step] += +b.dataset.by; resize(); });
 resize();

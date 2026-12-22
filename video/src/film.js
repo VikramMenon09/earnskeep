@@ -40,6 +40,6 @@ window.seek = t => {
   if (now === "stale") { lines($(".code", el), STALE, u, .4, .3); rise($(".under", el), ease(u, 1.6)); }
   if (now === "replies") { rise($(".w", el), ease(u, .15)); rise($(".p", el), ease(u, .4)); }
   if (now === "run") { $("h1", el).textContent = "Each task runs with the skill and without it"; $(".name", el).textContent = "orbit-refunds"; test(t, LOG1, TL.results1, TL.gap1, TL.verdict1, "Helps", "Luck alone would give a gap this big 0.25% of the time.", "g"); }
-  if (now === "second") { $("h1", el).textContent = "If it can’t tell, it says so"; $(".name", el).textContent = "quality-mindset"; test(t, LOG2, TL.results2, TL.gap2, TL.verdict2, "Can’t tell", "The skill didn’t get these tasks done.", "m"); }
+  if (now === "second") { $("h1", el).textContent = "If it can’t tell, it says so"; $(".name", el).textContent = "quality-mindset"; test(t, LOG2, TL.results2, TL.gap2, TL.verdict2, "Can’t tell", "No run passed either way. The skill didn’t get these tasks done, or the checks are wrong.", "m"); }
   if (now === "end") el.querySelectorAll(".a").forEach((e, i) => rise(e, ease(u, .1 + i * .3, .45)));
 };

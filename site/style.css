@@ -25,6 +25,7 @@ code, pre { font-family: var(--mono); font-size: .9em; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
 .skip { position: absolute; left: -99rem; background: var(--panel); padding: .6rem 1rem; z-index: 2; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip:focus { left: 1rem; top: 1rem; }
 
 .top { background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -58,6 +59,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { text-align: left; padding: .9rem 1.5rem; vertical-align: top; font-weight: 400; }
 thead th { color: var(--muted); font-size: 1rem; padding-block: .7rem; white-space: nowrap; }
 tbody { border-top: 1px solid var(--line); }
+tbody:last-child { border-bottom: 1px solid var(--line); }
 tbody tr + tr > * { border-top: 1px solid var(--line); }
 .skill, .verdict strong { font-weight: 600; }
 .skill span, .verdict span { display: block; font-weight: 400; font-size: 1rem; line-height: 1.4; color: var(--muted); }
@@ -65,7 +67,7 @@ tbody tr + tr > * { border-top: 1px solid var(--line); }
 .verdict strong { font-size: 1.25rem; line-height: 1.3; }
 td.full { font-weight: 600; }
 .helps, .pass { color: var(--green); } .hurts { color: var(--red); } .unsure { color: var(--muted); }
-.note { max-width: none; padding: 1rem 1.5rem 1.15rem; border-top: 1px solid var(--line); font-size: 1rem; color: var(--muted); }
+.note { max-width: 47rem; padding: 1rem 1.5rem 1.15rem; font-size: 1rem; color: var(--muted); }
 .note strong { color: var(--ink); font-weight: 600; }
 
 .row { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem 3rem; padding-block: 2rem; border-top: 1px solid var(--line); }
@@ -75,6 +77,8 @@ td.full { font-weight: 600; }
 .row ul ::marker { color: var(--control); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; }
 .pair > div { display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; align-content: start; }
+.stack { display: grid; gap: 1.75rem; }
+.stack .cmd { margin-top: .75rem; }
 .pair .cmd { margin-top: .35rem; }
 .wide { grid-column: 1 / -1; color: var(--muted); }
 .steps { padding: 0; list-style: none; counter-reset: s; display: grid; gap: 2rem; }
@@ -116,8 +120,8 @@ dt { font-weight: 600; }
 .step { display: grid; grid-template-columns: 1fr 2.75rem 2.5rem 2.75rem; column-gap: .25rem; align-items: center; padding: .4rem 0; }
 .step output { text-align: center; font-weight: 600; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .step button { width: 2.75rem; height: 2.75rem; border: 1px solid var(--control); border-radius: 4px; background: var(--panel); display: grid; place-items: center; }
-.step button:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
-.step button:disabled { color: #a9b2b6; border-color: var(--line); cursor: default; }
+.step button:hover:not([aria-disabled="true"]) { border-color: var(--green); color: var(--green); }
+.step button[aria-disabled="true"] { color: #a9b2b6; border-color: var(--line); cursor: default; }
 .step svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; }
 .outcome { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); min-height: 7rem; }
 .outcome strong { display: block; font-weight: 600; }
@@ -135,6 +139,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .intro, .method, .split, .row, .sides { grid-template-columns: minmax(0, 1fr); }
   .intro { gap: 1.5rem; }
   th, td { padding-inline: 1rem; }
+  .meta, .note { padding-inline: 1rem; }
   thead th { white-space: normal; vertical-align: bottom; }
 }
 @media (max-width: 40rem) {
@@ -145,14 +150,13 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .lead { font-size: 1.125rem; }
   .pair, .limits div { grid-template-columns: minmax(0, 1fr); }
   .report { margin-top: 2rem; }
-  .meta, .note { padding-inline: 1rem; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table, tbody, tr, th, td { display: block; width: auto; }
   tbody { padding: 1rem; display: flex; flex-direction: column; }
   tbody tr { display: contents; }
   tbody th, tbody td, tbody tr + tr > * { padding: 0; border: 0; }
   .skill, .verdict { width: auto; }
-  tbody .task { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); font-weight: 600; }
+  tbody .task { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
   tbody td[data-label] { display: flex; justify-content: space-between; margin-top: .2rem; }
   td[data-label]::before { content: attr(data-label); font-weight: 400; color: var(--muted); }
   .verdict { order: 9; }

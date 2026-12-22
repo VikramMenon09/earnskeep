@@ -49,15 +49,17 @@ uv tool install git+https://github.com/VikramMenon09/earnskeep
 
    ```toml
    [[task]]
-   name = "refund window"
-   prompt = "How many days is the refund window? Reply in one sentence."
-   expect = [{ reply_contains = "47" }]
+   name = "broken lamp code"
+   prompt = """An Orbit Lamps order arrived broken. \
+   Which refund code do I enter? \
+   Reply in one sentence."""
+   expect = [{ reply_contains = "ORB-7K" }]
    ```
 
 3. Run it:
 
    ```bash
-   earnskeep run path/to/the-skill --model sonnet
+   earnskeep run path/to/skill --model sonnet
    ```
 
 It shows how many Claude runs it needs and the most they can cost, then waits for a yes. The default is four runs per task on each side and a limit of $0.50 per run. Add `--plan` to see the numbers and stop there.
@@ -106,7 +108,7 @@ This lists results that are out of date because the skill, your tasks or Claude 
 - A timeout counts as a failed run. A crash or login error counts for neither side, and a verdict has to hold even if every lost run had gone the other way.
 - Two errors in a row stop the test, so a broken setup doesn't use up your limits.
 
-Every reply is saved in `.earnskeep/` next to your tasks file. Read a few before you trust a verdict. That folder holds your prompts' answers, so think before you commit it.
+Replies are saved in `.earnskeep/` next to your tasks file, up to 4,000 characters each. Read a few before you trust a verdict. That folder holds your prompts' answers, so think before you commit it.
 
 ## The demo
 
