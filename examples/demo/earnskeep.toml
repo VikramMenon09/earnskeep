@@ -1,0 +1,11 @@
+# Orbit Lamps is made up, so Claude can't already know its rules.
+
+[[task]]
+name = "refund window"
+prompt = "An Orbit Lamps customer got their lamp 40 days ago and wants a refund. How many days is the refund window? Reply in one sentence."
+expect = [{ reply_contains = "47" }]
+
+[[task]]
+name = "broken lamp code"
+prompt = "An Orbit Lamps order arrived broken. Which refund code do I enter? Reply in one sentence."
+expect = [{ reply_contains = "ORB-7K" }]
