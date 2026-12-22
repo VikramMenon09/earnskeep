@@ -379,7 +379,9 @@ print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "re
         self.fake(body)
         Path("earnskeep.toml").write_text(f'[[task]]\nname="t"\nprompt="p"\nexpect=[{expect}]')
         tool = subprocess.Popen([sys.executable, ek.__file__, "run", str(self.skill), "--model", "m", "--confirm", "8"],
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
+                                # a shell's background jobs ignore Ctrl-C, and children inherit that
+                                preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
         end = time.monotonic() + 15
         while not list(self.dir.glob("pid-*")) and time.monotonic() < end:
             time.sleep(.05)

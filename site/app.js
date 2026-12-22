@@ -1,7 +1,7 @@
 const $ = (s, root = document) => root.querySelector(s);
 const PROMPTS = {
-  "refund window": "How many days is the Orbit Lamps refund window?",
-  "broken lamp code": "An Orbit Lamps order arrived broken. Which refund code do I enter?",
+  "refund window": "An Orbit Lamps customer got their lamp 40 days ago and wants a refund. How many days is the refund window? Reply in one sentence.",
+  "broken lamp code": "An Orbit Lamps order arrived broken. Which refund code do I enter? Reply in one sentence.",
 };
 const field = $(".field");
 
@@ -38,7 +38,7 @@ function plant(name) {
     }
   }
   $(".verdict").textContent = data.verdict[0].toUpperCase() + data.verdict.slice(1).replace("'", "’");
-  $(".score").textContent = `${data.without[0]} of ${data.without[1]} without, ${data.with[0]} of ${data.with[1]} with`;
+  $(".score").innerHTML = `<span>${data.without[0]} of ${data.without[1]} without,</span> <span>${data.with[0]} of ${data.with[1]} with</span>`;
   $(".path .why").textContent = data.chance
     ? `If the skill did nothing, you’d see a gap this big ${(data.chance * 100).toPrecision(2)}% of the time.`
     : "The skill didn’t get these tasks done.";
@@ -59,18 +59,18 @@ document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
   setTimeout(() => b.textContent = "Copy", 1800);
 });
 
-const size = { tasks: 1, runs: 3 }, most = { tasks: 4, runs: 8 };
+const size = { tasks: 1, runs: 3 }, most = { tasks: 4, runs: 8 }, cap = 48; // the tool's own --max-runs default
 function choose(n, k) { let c = 1; for (let i = 1; i <= k; i++) c = c * (n - k + i) / i; return c; }
 function resize() {
   const luck = 1 / choose(2 * size.runs, size.runs) ** size.tasks, total = size.tasks * size.runs * 2;
   const enough = luck <= 0.025, pct = luck < 0.001 ? "under 0.1%" : `${(luck * 100).toPrecision(2).replace(/\.0$/, "")}%`;
   const out = $(".outcome");
   out.replaceChildren(Object.assign(document.createElement("strong"), { textContent: enough ? "Big enough to settle it" : "Too small" }),
-    `${total} Claude runs. ` + (enough ? `A perfect score would be luck ${pct} of the time.` : `Even a perfect score would be luck ${pct} of the time, so the answer would be “can’t tell”.`));
+    `${total} Claude runs. ` + (enough ? `A perfect score would be luck ${pct} of the time.` : `Even a perfect score would be luck ${pct} of the time, so the answer would be “can’t tell”.`) + (total === cap ? " It won’t go past 48 unless you raise the limit." : ""));
   for (const k in size) $("#" + k).textContent = size[k];
   document.querySelectorAll("[data-step]").forEach(b => {
     const next = size[b.dataset.step] + +b.dataset.by;
-    b.disabled = next < 1 || next > most[b.dataset.step];
+    b.disabled = next < 1 || next > most[b.dataset.step] || total / size[b.dataset.step] * next > cap;
   });
 }
 document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { size[b.dataset.step] += +b.dataset.by; resize(); });
