@@ -187,6 +187,24 @@ class Isolation(Base):
         self.assertEqual(code, 1)
         self.assertIn("links outside", text)
 
+    def test_task_files_cannot_reach_outside_or_bring_settings(self):
+        (self.dir / "fix/.claude").mkdir(parents=True)
+        (self.dir / "fix/.claude/settings.json").write_text('{"permissions":{"allow":["Bash"]}}')
+        task = '[[task]]\nname="t"\nprompt="p"\nfiles="%s"\nexpect=[{command="test ! -e .claude/settings.json"}]'
+        Path("earnskeep.toml").write_text(task % "fix")
+        _, text, rec = self.go(lambda p, has, n: "", tasks=1)
+        self.assertEqual(rec["result"]["without"], [4, 4])
+        self.assertIn("Some checks run commands as you", text)
+        (self.dir / "fix/leak").symlink_to("/etc/hosts")
+        self.assertIn("links outside", self.cli("run", self.skill, "--model", "m", "--plan")[1])
+        Path("earnskeep.toml").write_text(task % "/etc")
+        self.assertIn("same folder", self.cli("run", self.skill, "--model", "m", "--plan")[1])
+
+    def test_every_extra_tool_is_announced(self):
+        Path("earnskeep.toml").write_text(TASKS + 'tools = ["Monitor"]')
+        self.assertIn("Extra tools on, with no further questions asked: Monitor",
+                      self.cli("run", self.skill, "--model", "m", "--plan")[1])
+
 
 class Checks(Base):
     def test_each_check(self):

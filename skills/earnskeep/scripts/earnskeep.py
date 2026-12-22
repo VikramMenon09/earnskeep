@@ -74,6 +74,12 @@ def tree_hash(path: Path) -> str:
     return h.hexdigest()
 
 
+def refuse_outside_links(folder: Path) -> None:
+    for item in folder.rglob("*"):
+        if item.is_symlink() and not item.resolve().is_relative_to(folder):
+            raise Problem(f"{item} links outside its folder, so I won't copy it.")
+
+
 def load_skill(raw: str) -> dict:
     path = Path(raw).expanduser()
     if path.name == "SKILL.md":
@@ -81,9 +87,7 @@ def load_skill(raw: str) -> dict:
     path = path.resolve()
     if not (path / "SKILL.md").is_file():
         raise Problem(f"No SKILL.md in {path}. Point me at the skill's folder.")
-    for item in path.rglob("*"):
-        if item.is_symlink() and not item.resolve().is_relative_to(path):
-            raise Problem(f"{item} links outside the skill folder, so I won't copy it.")
+    refuse_outside_links(path)
     return {"name": path.name, "path": str(path), "hash": tree_hash(path)}
 
 
@@ -122,6 +126,9 @@ def load_tasks(raw: str) -> tuple[list[dict], str]:
             source = (file.parent / t["files"]).resolve()
             if not source.exists():
                 raise Problem(f"{where}: files {t['files']!r} not found.")
+            if not source.is_relative_to(file.parent.resolve()):
+                raise Problem(f"{where}: files must sit in the same folder as {file.name}, or below it.")
+            refuse_outside_links(source)
             digest.update(tree_hash(source).encode())
             t["files"] = str(source)
     return tasks, digest.hexdigest()
@@ -276,6 +283,9 @@ def one_run(runner, task: dict, skill: dict | None, args) -> dict:
                 shutil.copytree(source, cwd, ignore=ignore, dirs_exist_ok=True)
             else:
                 shutil.copy2(source, cwd)
+            # Settings in the task's files could grant tools or run code, so they never reach Claude.
+            for name in ("settings.json", "settings.local.json"):
+                (cwd / ".claude" / name).unlink(missing_ok=True)
         installed = None
         if skill:
             installed = cwd / ".claude" / "skills" / skill["name"]
@@ -431,8 +441,10 @@ def cmd_run(args, runner=None) -> None:
     if best_chance(len(tasks), args.runs) > ALPHA:
         enough = next(r for r in range(1, 9) if best_chance(len(tasks), r) <= ALPHA)
         print(f"Too small: even a perfect score would end in \"can't tell\". Use --runs {enough} or more.")
-    if any("Bash" in t["tools"] for t in tasks):
-        print("Bash is on for some tasks: Claude, and the skill, can run commands as you. Only use a skill you trust.")
+    if extra := sorted({x for t in tasks for x in t["tools"]}):
+        print(f"Extra tools on, with no further questions asked: {', '.join(extra)}. Only go ahead with a skill you trust.")
+    if any("command" in c for t in tasks for c in t["expect"]):
+        print("Some checks run commands as you, on files Claude and the skill just wrote. Only go ahead with a skill you trust.")
     if count > args.max_runs:
         raise Problem(f"That is over the {args.max_runs}-run cap. Lower --runs, or raise --max-runs.")
     if args.plan:
