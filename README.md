@@ -1,6 +1,6 @@
 # Earnskeep
 
-Does that skill earn its keep? Earnskeep runs your own tasks in Claude Code, with a skill and without it, and answers **helps**, **hurts** or **can't tell**.
+Test whether a Claude Code skill helps. Earnskeep runs your own tasks with the skill and without it, counts how often each side passes, and reports **helps**, **hurts** or **can't tell**.
 
 It is for people who *use* skills. You bring the jobs you already do, and it shows which skills make a difference to them.
 
@@ -17,27 +17,32 @@ orbit-refunds · claude-haiku-5-5 · Claude Code 2.1.346
   Claude opened the skill in 6 of 6 runs.
 ```
 
-That is a real run from [`examples/demo`](examples/demo).
+That is a real run from [`examples/demo`](examples/demo). It's a small sample: three runs per task on each side.
 
-## Install
+## Setup
 
-You need Claude Code, Python 3.11 or newer, and macOS or Linux. It has no other dependencies.
+### Requirements
 
-**As an agent skill.** Then ask Claude, "Is this skill worth keeping?"
+- Claude Code, signed in. Test runs use your own login and limits.
+- Python 3.11 or newer. There are no other Python dependencies.
+- macOS. Linux should work but hasn't been tested. Windows hasn't been tested either.
+- Node.js for the `npx` install, or [uv](https://docs.astral.sh/uv/) for the command install.
+
+### Install
+
+**As a skill.** Run this in your project, then ask Claude, "Is this skill worth keeping?"
 
 ```bash
 npx skills add VikramMenon09/earnskeep
 ```
 
-**As a command:**
+**As a command.** This adds `earnskeep` to your terminal. The first test below uses it.
 
 ```bash
 uv tool install git+https://github.com/VikramMenon09/earnskeep
 ```
 
-`pipx install git+https://github.com/VikramMenon09/earnskeep` should work the same way.
-
-## Use it
+### First test
 
 1. Run `earnskeep init` in your project. It writes a starter `earnskeep.toml`.
 2. Describe two to four jobs you really do, and what counts as done:
@@ -55,9 +60,21 @@ uv tool install git+https://github.com/VikramMenon09/earnskeep
    earnskeep run path/to/the-skill --model sonnet
    ```
 
-It shows how many Claude runs it needs and the most they can cost, then waits for a yes. Runs use your own Claude login and limits. Add `--plan` to see the numbers and stop there.
+It shows how many Claude runs it needs and the most they can cost, then waits for a yes. The default is four runs per task on each side and a limit of $0.50 per run. Add `--plan` to see the numbers and stop there.
 
-### Checks
+### Uninstall
+
+```bash
+npx skills remove earnskeep
+```
+
+```bash
+uv tool uninstall earnskeep
+```
+
+Your project keeps `earnskeep.toml` and the `.earnskeep` results folder. The `npx` route also leaves `skills-lock.json`, which other skills may use. Delete what you don't need.
+
+## Checks
 
 A run passes only if every check passes.
 
@@ -72,7 +89,7 @@ A run passes only if every check passes.
 
 A task can also have `files = "fixtures/my-project"`, which is copied into each clean workspace, and `tools = ["Bash"]` for extra Claude Code tools. Without that, Claude can read, search and edit files in the workspace and use skills.
 
-### When to test again
+## When to test again
 
 ```bash
 earnskeep status
@@ -108,7 +125,7 @@ This shows the tool working on an easy case. It says nothing about skills in gen
 - A verdict covers those tasks on that model. It doesn't carry over to other work.
 - Claude Code only. Codex isn't supported yet.
 - Cost figures are Claude Code's own list-price estimates.
-- Not tested on Windows.
+- Tested on macOS only.
 
 ## Other tools
 

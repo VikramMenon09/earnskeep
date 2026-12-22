@@ -17,7 +17,7 @@ async function page() {
   const { sessionId } = await call("Target.attachToTarget", { targetId, flatten: true });
   await call("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false }, sessionId);
   const run = async expression => { const r = await call("Runtime.evaluate", { expression, awaitPromise: true }, sessionId); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description); };
-  await run(`new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", r)).then(() => Promise.all(["800 90px Slab", "400 40px Next", "400 40px Mono"].map(f => document.fonts.load(f))))`);
+  await run(`new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", r)).then(() => Promise.all(['400 40px "Source Sans 3"', '600 40px "Source Sans 3"', '400 40px "Source Code Pro"'].map(f => document.fonts.load(f))))`);
   return async t => { await run(`seek(${t})`); return Buffer.from((await call("Page.captureScreenshot", { format: "jpeg", quality: 95 }, sessionId)).data, "base64"); };
 }
 try {

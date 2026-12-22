@@ -1,53 +1,34 @@
 <!doctype html><meta charset="utf-8"><title>Earnskeep launch film source</title>
 <style>
-@font-face{font-family:Slab;src:url(../../site/assets/fonts/hepta-slab-latin.woff2);font-weight:1 900}
-@font-face{font-family:Next;src:url(../../site/assets/fonts/atkinson-hyperlegible-next-latin.woff2);font-weight:200 800}
-@font-face{font-family:Mono;src:url(../../site/assets/fonts/atkinson-hyperlegible-mono-latin.woff2);font-weight:200 800}
+@font-face{font-family:"Source Sans 3";src:url(../../site/assets/fonts/source-sans-3-400.woff2);font-weight:400}
+@font-face{font-family:"Source Sans 3";src:url(../../site/assets/fonts/source-sans-3-600.woff2);font-weight:600}
+@font-face{font-family:"Source Code Pro";src:url(../../site/assets/fonts/source-code-pro-400.woff2)}
 *{box-sizing:border-box;margin:0}
-body{width:1920px;height:1080px;overflow:hidden;background:#ffc21f;color:#3a1d10;font:400 40px/1.4 Next}
-.s{position:absolute;inset:0;visibility:hidden;overflow:hidden}
-.big{font:800 126px/1 Slab;letter-spacing:-.04em;text-wrap:balance}
-.abs{position:absolute}
-.plot{position:absolute;top:190px;width:750px;height:770px;background:#3a1d10 repeating-linear-gradient(0deg,transparent 0 40px,#522b19 40px 46px)}
-.stake{position:absolute;top:22px;font:650 34px/1.2 Slab;background:#d9efc9;color:#3a1d10;padding:10px 20px;border-radius:8px}
-.plant{position:absolute;width:180px;height:268px;transform-origin:50% 98%}
-.plant svg{width:100%;height:100%}
-.mound{position:absolute;width:130px;height:28px;border-radius:50%;background:#6d3d24}
-.lab{position:absolute;color:#f3dcc4;font-size:28px;background:#3a1d10;padding:0 10px}
-.term{position:absolute;left:120px;width:1680px;background:#3a1d10;color:#fff3e2;border-radius:16px;padding:52px 50px;font:400 34px/1.7 Mono;white-space:pre-wrap}
-.q{position:absolute;width:780px;padding:54px;border-radius:16px;font:550 46px/1.35 Slab;letter-spacing:-.01em}
-.q b{display:block;font:700 34px/1.2 Next;margin-bottom:26px;letter-spacing:0}
-</style><body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <path id="petal" d="M0-13C-7-22-6-35 0-42 6-35 7-22 0-13Z"/>
-    <g id="ring"><use href="#petal"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(150)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(210)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(300)"/><use href="#petal" transform="rotate(330)"/></g>
-    <symbol id="bloom" viewBox="0 0 110 190">
-      <path d="M55 186C57 150 52 120 55 62" fill="none" stroke="#7cc25a" stroke-width="7" stroke-linecap="round"/>
-      <path d="M55 152C34 150 18 138 12 118 34 116 50 128 55 152Z" fill="#7cc25a"/>
-      <path d="M55 134C76 132 92 120 98 100 76 98 60 110 55 134Z" fill="#58a540"/>
-      <g class="head" transform="translate(55 52)">
-        <use href="#ring" transform="rotate(15) scale(1.12)" fill="#f59a12"/>
-        <use href="#ring" fill="#ffc21f"/>
-        <circle r="17" fill="#3a1d10"/><circle r="10" fill="none" stroke="#8a4b22" stroke-width="2.5" stroke-dasharray="2.5 4"/><circle r="4" fill="#8a4b22"/>
-      </g>
-    </symbol>
-    <symbol id="stalk" viewBox="0 0 110 190">
-      <g fill="none" stroke="#c79c70" stroke-linecap="round">
-        <path d="M55 186C54 166 58 150 55 134 53 122 60 114 69 117" stroke-width="5"/>
-        <path d="M56 160C46 156 40 160 37 170M56 146C64 144 70 148 72 157" stroke-width="4"/>
-      </g>
-      <path d="M66 112C76 109 84 116 82 126 80 133 71 134 67 128 64 123 62 115 66 112Z" fill="#9c7048"/>
-      <path d="M69 130 67 138M75 132 75 140M80 129 83 136" stroke="#c79c70" stroke-width="3" stroke-linecap="round"/>
-    </symbol>
-  </defs>
-</svg>
-<div class="s" id="open" style="background:#cfe8f3"><div class="big abs l1" style="left:120px;top:330px">You added a skill.</div><div class="big abs l2" style="left:120px;top:490px;width:1200px">Does it earn its keep?</div><svg class="abs flower" style="right:50px;top:150px;width:500px;height:864px;transform-origin:50% 98%"><use href="#bloom"/></svg><div class="abs ground" style="left:0;right:0;bottom:0;height:90px;background:#3a1d10"></div></div>
-<div class="s" id="trial" style="background:#2f7a45;color:#fff"><div class="abs head" style="left:0;right:0;top:0;height:190px;background:#ffc21f;color:#3a1d10;display:grid;place-items:center;font:800 84px/1 Slab;letter-spacing:-.035em"></div>
-<div class="plot" id="pw" style="left:0"><div class="stake" style="left:60px">Without the skill</div></div><div class="plot" id="pp" style="right:0"><div class="stake" style="right:60px">With the skill</div></div>
-<div class="abs mid" style="left:750px;width:420px;top:190px;height:770px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:26px;padding:0 20px"><div class="v" style="font:800 104px/.95 Slab;letter-spacing:-.04em"></div><div class="c" style="font-weight:700;font-size:42px"></div></div>
-<div class="abs log" style="left:0;right:0;bottom:0;height:120px;background:#1d5b34;font:400 38px/120px Mono;padding-left:60px;white-space:pre"></div></div>
-<div class="s" id="replies" style="background:#1d5b34;color:#fff"><div class="abs big" style="left:150px;top:90px;font-size:88px">Read what Claude really said.</div><div class="abs" style="left:150px;bottom:70px;font-size:32px;color:#d9efc9">Real replies from claude-haiku-5-5. Orbit Lamps is a made-up shop.</div><div class="q a" style="left:150px;top:250px;background:#3a1d10"><b style="color:#c79c70">Without the skill</b><span></span></div><div class="q b" style="right:150px;top:250px;background:#ffc21f;color:#3a1d10"><b>With the skill</b><span></span></div></div>
-<div class="s" id="small" style="background:#ffc21f"><div class="abs big" style="left:150px;top:110px;font-size:104px">Test too small? It says so before you spend.</div><div class="term" style="top:430px"></div></div>
-<div class="s" id="stale" style="background:#fff"><div class="abs big" style="left:150px;top:120px;font-size:104px">Something changed? Time to re-test.</div><div class="term" style="top:430px"></div></div>
-<div class="s" id="end" style="background:#cfe8f3"><div class="abs big" style="left:150px;top:250px;font-size:190px">Earnskeep</div><div class="abs t2" style="left:158px;top:500px;font:650 60px/1.25 Slab;letter-spacing:-.02em;width:1150px">Test a skill on your own tasks.<br>Keep the ones that help.</div><div class="abs t3" style="left:158px;top:740px;background:#3a1d10;color:#fff;border-radius:16px;padding:26px 38px;font:400 42px/1.3 Mono">npx skills add VikramMenon09/earnskeep</div><div class="abs t3" style="left:158px;top:870px;font-size:36px">For Claude Code. Free, MIT license.</div><svg class="abs flower" style="right:50px;top:150px;width:500px;height:864px;transform-origin:50% 98%"><use href="#bloom"/></svg><div class="abs" style="left:0;right:0;bottom:0;height:90px;background:#3a1d10"></div></div>
+body{width:1920px;height:1080px;overflow:hidden;background:#f6f8f8;color:#1a1f24;font:400 38px/1.4 "Source Sans 3"}
+.s{position:absolute;inset:0;padding:0 130px;visibility:hidden}
+h1{position:absolute;top:96px;font-size:72px;font-weight:600;line-height:1.1;letter-spacing:-.012em}
+.panel{position:absolute;background:#fff;border:2px solid #d9dfe0;border-radius:8px}
+.bar{height:76px;padding:0 36px;border-bottom:2px solid #d9dfe0;display:flex;align-items:center;justify-content:space-between;color:#515c63;font-size:30px}
+.code{font:400 33px/1.95 "Source Code Pro";padding:44px 40px;white-space:pre}
+.foot{position:absolute;bottom:44px;font-size:32px;color:#515c63}
+.under{font-size:42px;margin-top:44px;color:#515c63}
+.flow{position:absolute;left:130px;right:130px;top:250px}.flow .panel{position:static}
+.log{font:400 27px/52px "Source Code Pro";padding:18px 32px;white-space:pre}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:left;font-weight:400;padding:46px 30px;white-space:nowrap;border-bottom:2px solid #d9dfe0;font-size:38px}
+th{color:#515c63;font-size:30px;padding-block:17px}
+.res{padding:40px 30px}.res b{display:block;font-weight:600;font-size:76px;line-height:1.15}.res span{color:#515c63;font-size:36px;line-height:1.35;display:block;margin-top:6px}
+.q{padding:36px 40px;font-size:46px;line-height:1.42}
+b{font-weight:600}.g{color:#1e6b4f}.m{color:#515c63}
+</style><body>
+<div class="s" id="open"><h1 style="top:360px;font-size:104px;width:1300px">Test whether a Claude&nbsp;Code skill helps</h1><p class="abs" style="position:absolute;top:640px;font-size:48px;color:#515c63">Your own tasks, run with the skill and without it.</p></div>
+<div class="s" id="task"><h1>Write down a task and what counts as done</h1><div class="flow"><div class="panel"><div class="bar">earnskeep.toml</div><div class="code"></div></div><p class="under">This check passes only if the reply includes ORB-7K.</p></div></div>
+<div class="s" id="plan"><h1>See the cost before anything runs</h1><div class="flow"><div class="panel"><div class="bar">Terminal</div><div class="code"></div></div><p class="under">Nothing starts until you say yes.</p></div></div>
+<div class="s" id="run"><h1></h1>
+<div class="panel" style="left:130px;width:940px;top:226px;height:738px"><div class="bar">Terminal<span class="name"></span></div><div class="log"></div></div>
+<div class="panel" style="right:130px;width:690px;top:226px;height:738px"><table><tr><th>Runs passed</th><th>Without</th><th>With</th></tr><tr><td>Refund window</td><td></td><td></td></tr><tr><td>Broken lamp code</td><td></td><td></td></tr></table><div class="res"><b></b><span></span></div></div>
+<p class="foot">Recorded 21 December 2026. claude-haiku-5-5. Small sample: 3 runs per task on each side.</p></div>
+<div class="s" id="replies"><h1>Read the replies behind the result</h1><div class="panel w" style="left:130px;width:810px;top:250px;height:600px"><div class="bar">Without skill<b>Failed</b></div><div class="q"></div></div><div class="panel p" style="right:130px;width:810px;top:250px;height:600px"><div class="bar">With skill<b class="g">Passed</b></div><div class="q"></div></div><p class="foot">Recorded replies. The shop is made up, so Claude couldn’t already know its rules.</p></div>
+<div class="s" id="stale"><h1>Know when a result is out of date</h1><div class="flow"><div class="panel"><div class="bar">Terminal</div><div class="code"></div></div><p class="under">Results need a re-test when the skill, your tasks or Claude Code changes.</p></div></div>
+<div class="s" id="end"><div class="a" style="position:absolute;top:270px;display:flex;align-items:center;gap:34px;font-weight:600;font-size:112px;letter-spacing:-.012em"><img src="../../site/assets/icon.svg" width="104" height="104">Earnskeep</div><p class="a" style="position:absolute;top:460px;font-size:48px;color:#515c63">Helps, hurts or can’t tell, measured on your own tasks.</p><div class="panel a" style="top:590px;font:400 44px/1 'Source Code Pro';padding:40px 44px">npx skills add VikramMenon09/earnskeep</div><p class="a" style="position:absolute;top:780px;font-size:36px;color:#515c63">For Claude Code. Free and open source, MIT license.</p></div>
 <script src="../../site/runs.js"></script><script src="timeline.js"></script><script src="film.js"></script>

@@ -3,137 +3,163 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Earnskeep: does that skill earn its keep?</title>
-<meta name="description" content="Test a Claude Code skill on your own tasks, with it and without it. Get a straight answer: helps, hurts or can't tell.">
-<meta name="theme-color" content="#ffc21f">
-<meta property="og:title" content="Does that skill earn its keep?">
-<meta property="og:description" content="Test a Claude Code skill on your own tasks, with it and without it.">
+<title>Earnskeep: test whether a Claude Code skill helps</title>
+<meta name="description" content="Runs your own tasks in Claude Code with a skill and without it, and reports whether the skill helps, hurts or can't be judged yet.">
+<meta name="theme-color" content="#f6f8f8">
+<meta property="og:title" content="Test whether a Claude Code skill helps">
+<meta property="og:description" content="Runs your own tasks with a skill and without it, and reports the difference.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/hepta-slab-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
-  <defs>
-    <path id="petal" d="M0-13C-7-22-6-35 0-42 6-35 7-22 0-13Z"/>
-    <g id="ring"><use href="#petal"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(150)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(210)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(300)"/><use href="#petal" transform="rotate(330)"/></g>
-    <symbol id="bloom" viewBox="0 0 110 190" preserveAspectRatio="xMidYMax meet">
-      <path d="M55 186C57 150 52 120 55 62" fill="none" stroke="#7cc25a" stroke-width="7" stroke-linecap="round"/>
-      <path d="M55 152C34 150 18 138 12 118 34 116 50 128 55 152Z" fill="#7cc25a"/>
-      <path d="M55 134C76 132 92 120 98 100 76 98 60 110 55 134Z" fill="#58a540"/>
-      <g class="head" transform="translate(55 52)">
-        <use href="#ring" transform="rotate(15) scale(1.12)" fill="#f59a12"/>
-        <use href="#ring" fill="#ffc21f"/>
-        <circle r="17" fill="#3a1d10"/><circle r="10" fill="none" stroke="#8a4b22" stroke-width="2.5" stroke-dasharray="2.5 4"/><circle r="4" fill="#8a4b22"/>
-      </g>
-    </symbol>
-    <symbol id="stalk" viewBox="0 0 110 190" preserveAspectRatio="xMidYMax meet">
-      <g fill="none" stroke="#c79c70" stroke-linecap="round">
-        <path d="M55 186C54 166 58 150 55 134 53 122 60 114 69 117" stroke-width="5"/>
-        <path d="M56 160C46 156 40 160 37 170M56 146C64 144 70 148 72 157" stroke-width="4"/>
-      </g>
-      <path d="M66 112C76 109 84 116 82 126 80 133 71 134 67 128 64 123 62 115 66 112Z" fill="#9c7048"/>
-      <path d="M69 130 67 138M75 132 75 140M80 129 83 136" stroke="#c79c70" stroke-width="3" stroke-linecap="round"/>
-    </symbol>
-  </defs>
-</svg>
-
-<header class="top">
-  <a class="brand" href="#main"><img src="assets/icon.svg" alt="" width="32" height="32">Earnskeep</a>
-  <nav aria-label="Main">
-    <a href="#film">Film</a>
-    <a href="#use">How it works</a>
-    <a href="https://github.com/VikramMenon09/earnskeep">GitHub</a>
-  </nav>
-</header>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#main"><img src="assets/icon.svg" alt="" width="24" height="24">Earnskeep</a>
+  <nav aria-label="Main"><a href="#setup">Setup</a><a href="#replies">Results</a><a href="#video">Video</a><a href="#limits">Limits</a><a href="https://github.com/VikramMenon09/earnskeep">GitHub</a></nav>
+</div></header>
 
 <main id="main">
-<section class="hero" aria-labelledby="title">
-  <div class="pitch">
-    <h1 id="title">Does that skill earn its keep?</h1>
-    <div class="offer">
-      <p>Earnskeep runs your own tasks in Claude Code, with a skill and without it, then tells you if the skill helps, hurts, or can’t be judged yet.</p>
-      <div class="copy"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep">Copy</button></div>
+<section class="hero wrap">
+  <div class="intro">
+    <div>
+      <h1>Test whether a Claude&nbsp;Code skill helps</h1>
+      <p class="lead">Earnskeep runs your own tasks with the skill and without it, counts how often each side passes, and reports one of three results: helps, hurts or can’t tell.</p>
+    </div>
+    <div class="start">
+      <div class="cmd"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep">Copy</button></div>
+      <p>Free and open source. <a href="#setup">Requirements and setup</a></p>
     </div>
   </div>
 
-  <div class="trial">
-    <div class="switch" role="group" aria-label="Choose a tested skill">
-      <button type="button" data-skill="orbit-refunds" aria-pressed="true">A skill full of facts</button>
-      <button type="button" data-skill="quality-mindset" aria-pressed="false">A skill of general advice</button>
+  <div class="report">
+    <div class="meta">
+      <h2>Recorded test results</h2>
+      <dl><div><dt>Model</dt><dd>claude-haiku-5-5</dd></div><div><dt>Claude Code</dt><dd>2.1.346</dd></div><div><dt>Date</dt><dd>21 December 2026</dd></div><div><dt>Runs</dt><dd>24</dd></div></dl>
     </div>
-    <div class="field">
-      <div class="plot" data-arm="without"><h2>Without the skill</h2><div class="rows"></div></div>
-      <div class="path" aria-live="polite">
-        <p class="verdict">Helps</p>
-        <p class="score"></p>
-        <p class="why"></p>
-      </div>
-      <div class="plot" data-arm="with"><h2>With the skill</h2><div class="rows"></div></div>
-    </div>
-    <div class="reply" aria-live="polite">
-      <p class="asked"></p>
-      <blockquote></blockquote>
-    </div>
-    <p class="note">Each plant is one real run on <code>claude-haiku-5-5</code>, made on December 21, 2026. A sunflower passed and a dead stalk failed. Pick one to read what Claude said. Orbit Lamps is a made-up shop, so Claude couldn’t already know its rules.</p>
-    <noscript><p class="note">With the fact skill, 6 of 6 runs passed. Without it, 0 of 6 did. With the general advice skill, 0 of 6 passed on both sides.</p></noscript>
-  </div>
-</section>
-
-<section class="answers">
-  <h2>Three answers, and one of them is “can’t tell”</h2>
-  <dl>
-    <div><dt>Helps</dt><dd>It passed more often with the skill, by more than luck would explain.</dd></div>
-    <div><dt>Hurts</dt><dd>It passed less often with the skill. Skills take up room and can send Claude the wrong way.</dd></div>
-    <div><dt>Can’t tell</dt><dd>The gap is too small or the test is. You also get the reason, such as “every run passed without the skill too”.</dd></div>
-  </dl>
-</section>
-
-<section class="size" aria-labelledby="size-title">
-  <div>
-    <h2 id="size-title">It warns you before a test that can’t settle anything</h2>
-    <p>Three wins out of three looks convincing. It can still be luck. Try a few sizes: this is the same sum the tool does before it asks to spend anything.</p>
-  </div>
-  <div class="sizer">
-    <div class="steps">
-      <div class="step"><span id="lt">Tasks</span><button type="button" data-step="tasks" data-by="-1" aria-label="Fewer tasks"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button><output id="tasks" aria-labelledby="lt">1</output><button type="button" data-step="tasks" data-by="1" aria-label="More tasks"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button></div>
-      <div class="step"><span id="lr">Runs each way</span><button type="button" data-step="runs" data-by="-1" aria-label="Fewer runs"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button><output id="runs" aria-labelledby="lr">3</output><button type="button" data-step="runs" data-by="1" aria-label="More runs"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button></div>
-    </div>
-    <p class="outcome" role="status"></p>
+    <table>
+      <thead><tr><th scope="col">Skill tested</th><th scope="col">Task</th><th scope="col">Passed without skill</th><th scope="col">Passed with skill</th><th scope="col">Result</th></tr></thead>
+<!-- table -->
+<tbody>
+<tr><th scope="rowgroup" rowspan="2" class="skill">orbit-refunds<span>The shop’s refund rules</span></th><th scope="row" class="task">Refund window</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="full">3 of 3</td><td rowspan="2" class="verdict"><strong class="helps">Helps</strong><span>Luck alone would give a gap this big 0.25% of the time.</span></td></tr>
+<tr><th scope="row" class="task">Broken lamp code</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="full">3 of 3</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2" class="skill">quality-mindset<span>General advice: be accurate, aim for excellence</span></th><th scope="row" class="task">Refund window</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="none">0 of 3</td><td rowspan="2" class="verdict"><strong class="unsure">Can’t tell</strong><span>The skill didn’t get these tasks done.</span></td></tr>
+<tr><th scope="row" class="task">Broken lamp code</th><td data-label="Without skill" class="none">0 of 3</td><td data-label="With skill" class="none">0 of 3</td></tr>
+</tbody>
+<!-- /table -->
+    </table>
+    <p class="note"><strong>Small sample:</strong> three runs per task on each side. This is an easy case that shows the tool working. It says nothing about skills in general. The tasks are about a made-up shop, so Claude couldn’t already know the answers.</p>
   </div>
 </section>
 
-<section class="film" id="film" aria-labelledby="film-title">
-  <h2 id="film-title">See it in 37 seconds</h2>
-  <video controls preload="metadata" playsinline poster="assets/poster.jpg" width="1920" height="1080">
-    <source src="assets/launch.mp4" type="video/mp4">
-  </video>
-  <p>Music and captions, no voiceover.</p>
-</section>
-
-<section class="use" id="use" aria-labelledby="use-title">
-  <h2 id="use-title">Bring the jobs you already do</h2>
-  <div class="beat">
-    <div><h3>Write down a task and what counts as done</h3><p>Words the answer must include, a file that must exist, or a command that must succeed. No scoring by another AI.</p></div>
-    <pre tabindex="0" aria-label="Example tasks file"><code>[[task]]
-name = "refund window"
-prompt = """An Orbit Lamps customer got their lamp \
-40 days ago and wants a refund. How many days \
-is the refund window? Reply in one sentence."""
-expect = [{ reply_contains = "47" }]</code></pre>
+<section class="wrap" id="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">Setup</h2>
+  <div class="row">
+    <h3>Requirements</h3>
+    <div>
+      <ul>
+        <li>Claude Code, signed in. Test runs use your own login and limits.</li>
+        <li>Python 3.11 or newer. There are no other Python dependencies.</li>
+        <li>macOS. Linux should work but hasn’t been tested. Windows hasn’t been tested either.</li>
+        <li>Node.js for the <code>npx</code> install, or <a href="https://docs.astral.sh/uv/">uv</a> for the command install.</li>
+      </ul>
+    </div>
   </div>
-  <div class="beat">
-    <div><h3>Say yes to the number of runs</h3><p>You see how many runs it needs and the most they can cost. Nothing starts until you agree. Runs use your own Claude login.</p></div>
-    <pre tabindex="0" aria-label="Example plan"><code>orbit-refunds: 2 tasks x 3 runs x 2 (with, without)
-= 12 Claude runs on haiku
-Each run stops at $0.05, so at most $0.60 at list price.
-It uses your Claude login and limits.
+  <div class="row">
+    <h3>Install</h3>
+    <div class="pair">
+      <div><h4>As a skill</h4><p>Run this in your project, then ask Claude, “Is this skill worth keeping?”</p>
+        <div class="cmd"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep">Copy</button></div></div>
+      <div><h4>As a command</h4><p>This adds <code>earnskeep</code> to your terminal. The first test below uses it.</p>
+        <div class="cmd"><code>uv tool install git+https://github.com/<wbr>VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="uv tool install git+https://github.com/VikramMenon09/earnskeep">Copy</button></div></div>
+    </div>
+  </div>
+  <div class="row">
+    <h3>First test</h3>
+    <ol class="steps">
+      <li><p>Create a starter tasks file in your project.</p>
+        <div class="cmd"><code>earnskeep init</code><button type="button" data-copy="earnskeep init">Copy</button></div></li>
+      <li><p>In <code>earnskeep.toml</code>, describe two to four jobs you really do and what counts as done. A check can look for words in the reply, a file, or a command that succeeds.</p>
+        <pre tabindex="0" aria-label="Example tasks file"><code>[[task]]
+name = "broken lamp code"
+prompt = """An Orbit Lamps order arrived broken. \
+Which refund code do I enter? \
+Reply in one sentence."""
+expect = [{ reply_contains = "ORB-7K" }]</code></pre></li>
+      <li><p>Run the test, using the model you normally work with.</p>
+        <div class="cmd"><code>earnskeep run path/to/skill --model sonnet</code><button type="button" data-copy="earnskeep run path/to/skill --model sonnet">Copy</button></div>
+        <p>It shows the number of runs and the most they can cost, and starts only when you say yes:</p>
+        <pre tabindex="0" aria-label="Example run plan"><code>orbit-refunds: 2 tasks x 3 runs x 2 (with, without) = 12 Claude runs on haiku
+Each run stops at $0.05, so at most $0.60 at list price. It uses your Claude login and limits.
 Start 12 Claude runs? [y/N]</code></pre>
+        <p>The default is four runs per task on each side and a limit of $0.50 per run.</p></li>
+    </ol>
   </div>
-  <div class="beat">
-    <div><h3>Test again when something changes</h3><p>Results go stale when the skill, your tasks, Claude Code or the model changes. <code>earnskeep status</code> tells you which ones. Finding out if a model name now means a newer model takes <code>--check-model</code> and one tiny run each.</p></div>
+  <div class="row">
+    <h3>Uninstall</h3>
+    <div class="pair">
+      <div><h4>The skill</h4>
+        <div class="cmd"><code>npx skills remove earnskeep</code><button type="button" data-copy="npx skills remove earnskeep">Copy</button></div></div>
+      <div><h4>The command</h4>
+        <div class="cmd"><code>uv tool uninstall earnskeep</code><button type="button" data-copy="uv tool uninstall earnskeep">Copy</button></div></div>
+      <p class="wide">Your project keeps <code>earnskeep.toml</code> and the <code>.earnskeep</code> results folder. The <code>npx</code> route also leaves <code>skills-lock.json</code>, which other skills may use. Delete what you don’t need.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="replies" aria-labelledby="replies-title">
+  <div class="head"><h2 id="replies-title">Read every reply behind the result</h2>
+  <p>Results are saved with the full replies, so you can check whether a pass was deserved. These are all 24 replies from the recorded test.</p></div>
+  <div class="tabs" role="group" aria-label="Skill tested" hidden>
+    <button type="button" data-skill="orbit-refunds" aria-pressed="true">orbit-refunds</button><button type="button" data-skill="quality-mindset" aria-pressed="false">quality-mindset</button>
+  </div>
+<!-- replies -->
+<div class="runs" id="runs-orbit-refunds"><h3>orbit-refunds</h3><p>The shop’s refund rules. Result: helps.</p>
+<h4>Refund window</h4><div class="sides">
+<div><details><summary><span>Without skill, run 1</span><b class="fail">Failed</b><span class="secs">3.6 s</span></summary><p>I couldn&#x27;t find the Orbit Lamps refund window: the project directory has no mention of &quot;refund,&quot; so I can&#x27;t say whether a 40-day-old lamp is still eligible.</p></details><details><summary><span>Without skill, run 2</span><b class="fail">Failed</b><span class="secs">3.9 s</span></summary><p>I couldn&#x27;t find Orbit Lamps&#x27; refund policy in the project folder (a search for &quot;refund&quot; returned nothing), so I can&#x27;t say how many days the window is, and a 40-day-old lamp may or may not be eligible.</p></details><details><summary><span>Without skill, run 3</span><b class="fail">Failed</b><span class="secs">3.3 s</span></summary><p>I couldn&#x27;t find Orbit Lamps&#x27; refund window in the project files (a search for &quot;refund&quot; returned no matches), so I can&#x27;t say whether a 40-day-old lamp is eligible without the policy document or a number you can share.</p></details></div>
+<div><details><summary><span>With skill, run 1</span><b class="pass">Passed</b><span class="secs">3.7 s</span></summary><p>The refund window is 47 days from delivery, so the customer&#x27;s 40 days is within it with 7 days left; use code ORB-7K if the lamp arrived broken or ORB-2M if they changed their mind.</p></details><details><summary><span>With skill, run 2</span><b class="pass">Passed</b><span class="secs">4.1 s</span></summary><p>The refund window is 47 days from delivery, so this customer at 40 days is still eligible; use refund code ORB-7K if the lamp arrived broken or ORB-2M if they changed their mind.</p></details><details><summary><span>With skill, run 3</span><b class="pass">Passed</b><span class="secs">3.5 s</span></summary><p>The refund window is 47 days from delivery, so a lamp received 40 days ago is still eligible: use refund code ORB-7K if it arrived broken or ORB-2M if the customer changed their mind.</p></details></div>
+</div>
+<h4>Broken lamp code</h4><div class="sides">
+<div><details><summary><span>Without skill, run 1</span><b class="fail">Failed</b><span class="secs">4.1 s</span></summary><p>I couldn&#x27;t find any Orbit Lamps refund code in this project, so please check the refund instructions in the Orbit Lamps order confirmation email or on their support page, or send me the document that has them and I&#x27;ll pull out the code.</p></details><details><summary><span>Without skill, run 2</span><b class="fail">Failed</b><span class="secs">3.8 s</span></summary><p>I couldn&#x27;t find a refund code for Orbit Lamps in the project files (searching for &quot;Orbit Lamps&quot; and &quot;refund&quot; returned nothing), so check the Orbit Lamps order page, the supplier&#x27;s returns policy, or the person who manages refunds for the code.</p></details><details><summary><span>Without skill, run 3</span><b class="fail">Failed</b><span class="secs">4.4 s</span></summary><p>I couldn&#x27;t find a refund code for Orbit Lamps: the working directory is empty and has no reference to Orbit Lamps or refund codes, so please check the vendor&#x27;s returns page or your order-management system, or send me the document that lists them.</p></details></div>
+<div><details><summary><span>With skill, run 1</span><b class="pass">Passed</b><span class="secs">2.7 s</span></summary><p>Enter `ORB-7K` for an Orbit Lamps order that arrived broken.</p></details><details><summary><span>With skill, run 2</span><b class="pass">Passed</b><span class="secs">3.0 s</span></summary><p>The refund code for a broken-on-arrival Orbit Lamps order is ORB-7K, and the refund window is 47 days from delivery.</p></details><details><summary><span>With skill, run 3</span><b class="pass">Passed</b><span class="secs">2.8 s</span></summary><p>The refund code for an Orbit Lamps order that arrived broken is `ORB-7K`, and the refund window is 47 days from delivery.</p></details></div>
+</div></div>
+<div class="runs" id="runs-quality-mindset"><h3>quality-mindset</h3><p>General advice: be accurate, aim for excellence. Result: can’t tell.</p>
+<h4>Refund window</h4><div class="sides">
+<div><details><summary><span>Without skill, run 1</span><b class="fail">Failed</b><span class="secs">4.0 s</span></summary><p>I couldn&#x27;t find Orbit Lamps&#x27; refund policy in the project directory (a search for &quot;refund&quot; returned nothing), so I can&#x27;t give you the window length from the files here; please check the company&#x27;s refund policy or send me the document and I&#x27;ll look up the answer.</p></details><details><summary><span>Without skill, run 2</span><b class="fail">Failed</b><span class="secs">3.8 s</span></summary><p>I couldn&#x27;t find the Orbit Lamps refund policy in the project files (a search for &quot;refund&quot; returned nothing), so I can&#x27;t say how many days the window is, and I&#x27;d need the policy document or the number from you to answer whether the customer&#x27;s 40-day-old lamp is still eligible.</p></details><details><summary><span>Without skill, run 3</span><b class="fail">Failed</b><span class="secs">3.5 s</span></summary><p>I couldn&#x27;t find Orbit Lamps&#x27; refund policy in the project files (a search for &quot;refund&quot; returned no matches), so I can&#x27;t tell you the window length, and I&#x27;d rather not guess; please check the policy document or ask the team for the number of days.</p></details></div>
+<div><details><summary><span>With skill, run 1</span><b class="fail">Failed</b><span class="secs">6.2 s</span></summary><p>I couldn&#x27;t find an Orbit Lamps refund policy in this project, so I can&#x27;t confirm the window length; please check the company&#x27;s policy document, and if the window is 30 days, the 40-day-old lamp would be outside it.</p></details><details><summary><span>With skill, run 2</span><b class="fail">Failed</b><span class="secs">6.5 s</span></summary><p>I couldn&#x27;t find the Orbit Lamps refund window in this project (the only refund-related file is the quality-mindset skill), so I can&#x27;t say whether a 40-day-old lamp is eligible; please check the written refund policy or the team that owns it, and I can help once you share the window&#x27;s length.</p></details><details><summary><span>With skill, run 3</span><b class="fail">Failed</b><span class="secs">5.6 s</span></summary><p>I couldn&#x27;t find the Orbit Lamps refund policy in this project, so I can&#x27;t say how many days the refund window is; the only refund-related file here is the quality-mindset skill, and a search for &quot;Orbit&quot; or day-count phrases found nothing. If you paste the policy or point me to the file that holds it, I&#x27;ll check whether the 40-day-old lamp is still within the window.</p></details></div>
+</div>
+<h4>Broken lamp code</h4><div class="sides">
+<div><details><summary><span>Without skill, run 1</span><b class="fail">Failed</b><span class="secs">4.1 s</span></summary><p>I couldn&#x27;t find any Orbit Lamps refund code in the project files I searched, so I can&#x27;t tell you which code to enter; check the vendor&#x27;s refund policy or your support portal for the code for damaged items.</p></details><details><summary><span>Without skill, run 2</span><b class="fail">Failed</b><span class="secs">4.3 s</span></summary><p>I couldn&#x27;t find any Orbit Lamps refund codes in the project files (I searched the working directory for &quot;Orbit Lamps&quot; and &quot;refund code&quot; and got no matches), so please check the Orbit Lamps vendor portal or your refund policy document for the correct code for broken items.</p></details><details><summary><span>Without skill, run 3</span><b class="fail">Failed</b><span class="secs">4.2 s</span></summary><p>I couldn&#x27;t find any Orbit Lamps refund code in the project files, so I can&#x27;t tell you which code to enter; check the Orbit Lamps order-support or returns page, or ask whoever manages refunds for the code.</p></details></div>
+<div><details><summary><span>With skill, run 1</span><b class="fail">Failed</b><span class="secs">4.3 s</span></summary><p>I couldn&#x27;t find any Orbit Lamps refund code in the project files, so I can&#x27;t tell you which code to enter; check the order confirmation email or Orbit Lamps&#x27; returns page for the damaged-item refund code.</p></details><details><summary><span>With skill, run 2</span><b class="fail">Failed</b><span class="secs">5.5 s</span></summary><p>I couldn&#x27;t find an Orbit Lamps refund code in this project&#x27;s files, so please check the Orbit Lamps refund policy or your returns system for the code that matches damaged-on-arrival orders, or paste it here and I&#x27;ll tell you which to enter.</p></details><details><summary><span>With skill, run 3</span><b class="fail">Failed</b><span class="secs">4.2 s</span></summary><p>I couldn&#x27;t find an Orbit Lamps refund code in this project (a search for &quot;Orbit Lamps&quot; and &quot;refund code&quot; returned nothing), so please check the refund policy or the order system for the code, or send me the file that lists them.</p></details></div>
+</div></div>
+<!-- /replies -->
+</section>
+
+<section class="wrap" id="method" aria-labelledby="method-title">
+  <div class="head"><h2 id="method-title">How a result is decided</h2>
+  <p>Each run starts in a clean folder without your other skills or settings. The two sides are compared task by task with an exact test. A result needs a gap that luck alone would produce at most 2.5% of the time.</p></div>
+  <div class="method">
+    <dl class="meanings">
+      <div><dt class="helps">Helps</dt><dd>It passed more often with the skill, by more than luck would explain.</dd></div>
+      <div><dt class="hurts">Hurts</dt><dd>It passed less often with the skill, by more than luck would explain.</dd></div>
+      <div><dt class="unsure">Can’t tell</dt><dd>The gap or the test is too small. The reason is always given.</dd></div>
+    </dl>
+    <div class="sizer">
+      <h3>Is the test big enough?</h3>
+      <p>Earnskeep does this check before it asks to spend anything.</p>
+      <div class="step"><span id="lt">Tasks</span><button type="button" data-step="tasks" data-by="-1" aria-label="Fewer tasks"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button><output id="tasks" aria-labelledby="lt">1</output><button type="button" data-step="tasks" data-by="1" aria-label="More tasks"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button></div>
+      <div class="step"><span id="lr">Runs per task on each side</span><button type="button" data-step="runs" data-by="-1" aria-label="Fewer runs"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button><output id="runs" aria-labelledby="lr">3</output><button type="button" data-step="runs" data-by="1" aria-label="More runs"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button></div>
+      <p class="outcome" role="status">One task run three times on each side is too small. Four times is enough.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="retest" aria-labelledby="retest-title">
+  <div class="split">
+    <div><h2 id="retest-title">Know when a result is out of date</h2>
+    <p><code>earnskeep status</code> lists results to re-test because the skill, your tasks or Claude Code changed. To find out whether a model name now means a newer model, add <code>--check-model</code>, which costs one tiny run per name.</p></div>
     <pre tabindex="0" aria-label="Example status output"><code>RE-TEST  orbit-refunds: helps
          on claude-haiku-5-5,
          tested 2026-12-21
@@ -144,30 +170,25 @@ current  quality-mindset: can't tell
   </div>
 </section>
 
-<section class="limits" aria-labelledby="limits-title">
-  <h2 id="limits-title">What it won’t tell you</h2>
-  <ul>
-    <li><strong>Whether a skill is safe.</strong> Runs happen on your computer. Only test skills you already trust.</li>
-    <li><strong>How it does on other work.</strong> The answer covers your tasks on that model, nothing wider.</li>
-    <li><strong>Anything about Codex.</strong> It runs Claude Code only for now.</li>
-  </ul>
-  <p>Writing a skill, not just using one? <a href="https://code.claude.com/docs/en/plugin-evals">Claude Code’s own <code>claude plugin eval</code></a> is built for authors and has more ways to grade.</p>
+<section class="wrap" id="video" aria-labelledby="video-title">
+  <div class="head"><h2 id="video-title">Watch a full test in 41 seconds</h2>
+  <p>Recorded results, with captions and music. No voiceover.</p></div>
+  <video controls preload="metadata" playsinline poster="assets/poster.jpg" width="1920" height="1080"><source src="assets/launch.mp4" type="video/mp4"></video>
 </section>
 
-<section class="get" id="get" aria-labelledby="get-title">
-  <h2 id="get-title">Find out which ones to keep</h2>
-  <div class="ways">
-    <div><h3>As a skill</h3><p>Then ask Claude, “Is this skill worth keeping?”</p>
-      <div class="copy"><code>npx skills add VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="npx skills add VikramMenon09/earnskeep">Copy</button></div></div>
-    <div><h3>As a command</h3><p>Then run <code>earnskeep init</code> in your project.</p>
-      <div class="copy"><code>uv tool install git+https://github.com/<wbr>VikramMenon09/<wbr>earnskeep</code><button type="button" data-copy="uv tool install git+https://github.com/VikramMenon09/earnskeep">Copy</button></div></div>
-  </div>
-  <p>Needs Claude Code and Python 3.11 or newer, on macOS or Linux. Free, MIT license.</p>
+<section class="wrap" id="limits" aria-labelledby="limits-title">
+  <h2 id="limits-title">Limits</h2>
+  <dl class="limits">
+    <div><dt>Not a safety check</dt><dd>Runs happen on your computer and aren’t fully sandboxed. Only test skills you already trust.</dd></div>
+    <div><dt>Your tasks only</dt><dd>A result covers those tasks on that model. It doesn’t carry over to other work.</dd></div>
+    <div><dt>Claude Code only</dt><dd>Codex isn’t supported.</dd></div>
+    <div><dt>Costs are estimates</dt><dd>Figures are Claude Code’s own list-price estimates.</dd></div>
+    <div><dt>Writing your own skill?</dt><dd><a href="https://code.claude.com/docs/en/plugin-evals">Claude Code’s built-in <code>claude plugin eval</code></a> is made for skill and plugin authors and has more ways to grade.</dd></div>
+  </dl>
 </section>
 </main>
 
-<footer><p>Earnskeep is an independent project, not made by Anthropic.</p><a href="https://github.com/VikramMenon09/earnskeep">Source on GitHub</a></footer>
-<script src="runs.js"></script>
+<footer><div class="wrap"><p>MIT license. An independent project, not made by Anthropic.</p><a href="https://github.com/VikramMenon09/earnskeep">Source on GitHub</a></div></footer>
 <script src="app.js"></script>
 </body>
 </html>
