@@ -4,7 +4,7 @@ Test whether a Claude Code skill helps. Earnskeep runs your own tasks with the s
 
 It is for people who *use* skills. You bring the jobs you already do, and it shows which skills make a difference to them.
 
-[Website and 41-second video](https://vikrammenon09.github.io/earnskeep/)
+[Website and 41-second video](https://earnskeep.vercel.app/)
 
 ```
 orbit-refunds · claude-haiku-5-5 · Claude Code 2.1.346
