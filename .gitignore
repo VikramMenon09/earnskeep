@@ -7,3 +7,4 @@ dist/
 .earnskeep/
 !examples/**/.earnskeep/
 .frames/
+.impeccable/

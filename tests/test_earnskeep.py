@@ -2,6 +2,8 @@ import contextlib
 import io
 import json
 import os
+import signal
+import subprocess
 import sys
 import tempfile
 import time
@@ -99,7 +101,7 @@ class Verdicts(Base):
     def test_small_gap_is_cant_tell(self):
         runs = [{"task": t, "arm": arm, "passed": i < good} for t in "ab"
                 for arm, good in (("with", 3), ("without", 2)) for i in range(4)]
-        res = ek.judge(runs, 16)
+        res = ek.judge(runs, ["a", "b"], 4)
         self.assertEqual((res["verdict"], res["with"], res["without"]), ("can't tell", [6, 8], [4, 8]))
         self.assertIn("easily be luck", res["reason"])
 
@@ -156,6 +158,26 @@ class Failures(Base):
         self.assertIn("timed out", text)
 
 
+    def test_errors_on_one_side_cannot_create_a_verdict(self):
+        """Left out, these errors would give 1/8 against 5/5 and a false 'helps'."""
+        runs = [{"task": t, "arm": arm, "passed": v} for t, arm, vs in (
+            ("a", "with", [True] * 4), ("a", "without", [True, False, False, False]),
+            ("b", "with", [True, None, None, None]), ("b", "without", [False] * 4)) for v in vs]
+        self.assertLessEqual(ek.chances([(4, 4, 1, 4), (1, 1, 0, 4)])[0], ek.ALPHA)
+        res = ek.judge(runs, ["a", "b"], 4)
+        self.assertEqual(res["verdict"], "can't tell")
+        self.assertIn("could have changed the answer", res["reason"])
+
+    def test_a_broken_run_keeps_the_finished_ones(self):
+        def answer(p, has, n):
+            if n == 3:
+                raise OSError("disk full")
+            return "right" if has else "wrong"
+        _, text, rec = self.go(answer)
+        self.assertEqual((len(rec["runs"]), rec["result"]["lost"]), (16, 1))
+        self.assertIn("OSError: disk full", text)
+
+
 class Isolation(Base):
     def test_only_the_with_side_sees_the_skill(self):
         (self.dir / "fix").mkdir()
@@ -199,6 +221,17 @@ class Isolation(Base):
         self.assertIn("links outside", self.cli("run", self.skill, "--model", "m", "--plan")[1])
         Path("earnskeep.toml").write_text(task % "/etc")
         self.assertIn("same folder", self.cli("run", self.skill, "--model", "m", "--plan")[1])
+
+    def test_claude_never_sees_the_answers(self):
+        Path("earnskeep.toml").write_text('[[task]]\nname="t"\nprompt="p"\nfiles="."\nexpect=[{command="true"}]')
+        self.assertIn("would see the answers", self.cli("run", self.skill, "--model", "m", "--plan")[1])
+        (self.skill / "t.toml").write_text(TASKS)
+        text = self.cli("run", self.skill, "--model", "m", "--plan", "--tasks", self.skill / "t.toml")[1]
+        self.assertIn("would see the answers", text)
+
+    def test_broken_links_are_caught_before_spending(self):
+        (self.skill / "gone").symlink_to(self.skill / "nothing")
+        self.assertIn("broken link", self.cli("run", self.skill, "--model", "m", "--plan")[1])
 
     def test_every_extra_tool_is_announced(self):
         Path("earnskeep.toml").write_text(TASKS + 'tools = ["Monitor"]')
@@ -277,6 +310,16 @@ class Status(Base):
         (self.skill / "SKILL.md").unlink()
         self.assertIn("the skill is gone", self.status())
 
+    def test_each_tasks_file_keeps_its_own_line(self):
+        Path("b.toml").write_text(TASKS)
+        self.cli("run", self.skill, "--model", "sonnet", "--tasks", "b.toml", "--confirm", 16,
+                 runner=FakeRunner(lambda p, has, n: "right"))
+        Path("earnskeep.toml").write_text(TASKS.replace("task two", "task 2"))
+        text = self.status()
+        self.assertIn("RE-TEST  my-skill: helps", text)
+        self.assertIn("current  my-skill: can't tell on model-1, tested", text)
+        self.assertIn("with b.toml", text)
+
     def test_newest_result_wins_and_broken_files_are_skipped(self):
         self.go(lambda p, has, n: "right")
         (self.dir / ".earnskeep/broken.json").write_text("{}")
@@ -330,6 +373,39 @@ print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "re
         self.assertLess(time.monotonic() - start, 1.9)
         time.sleep(2)
         self.assertFalse((self.dir / "late").exists())
+
+    def stop_midway(self, sig, body, expect):
+        """Start the real tool, wait for work to begin, send a signal, and see what is left."""
+        self.fake(body)
+        Path("earnskeep.toml").write_text(f'[[task]]\nname="t"\nprompt="p"\nexpect=[{expect}]')
+        tool = subprocess.Popen([sys.executable, ek.__file__, "run", str(self.skill), "--model", "m", "--confirm", "8"],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        end = time.monotonic() + 15
+        while not list(self.dir.glob("pid-*")) and time.monotonic() < end:
+            time.sleep(.05)
+        time.sleep(.3)
+        tool.send_signal(sig)
+        text = tool.communicate(timeout=10)[0]
+        time.sleep(.2)
+        for f in self.dir.glob("pid-*"):
+            with self.assertRaises(ProcessLookupError, msg="a child outlived the tool"):
+                os.kill(int(f.name[4:]), 0)
+        return tool.returncode, text
+
+    def test_any_way_of_stopping_ends_every_child(self):
+        slow = f"""
+if "--version" in sys.argv: print("1.0"); sys.exit()
+open("{self.dir}/pid-%d" % os.getpid(), "w"); time.sleep(60)"""
+        for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            with self.subTest(sig=sig):
+                code, text = self.stop_midway(sig, slow, '{command="true"}')
+                self.assertEqual(code, 1)
+                self.assertIn("Stopped before any run finished", text)
+
+    def test_stopping_during_a_slow_check(self):
+        quick = 'print("1.0" if "--version" in sys.argv else json.dumps({"type":"result","is_error":False,"result":"x"}))'
+        (self.dir / "check.sh").write_text(f'touch "{self.dir}/pid-$$"; sleep 60')
+        self.stop_midway(signal.SIGINT, quick, f"{{command='sh \"{self.dir}/check.sh\"'}}")
 
     def test_shell_features_stay_off_unless_bash_is_asked_for(self):
         echo = 'print(json.dumps({"type":"result","subtype":"success","is_error":False,"result":json.dumps(sys.argv)}))'

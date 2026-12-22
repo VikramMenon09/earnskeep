@@ -28,7 +28,7 @@ VERSION = "0.1.0"
 ALPHA = 0.025  # per direction, so 5% overall
 MAX_ERROR_SHARE = 0.2
 SAFE_TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Skill"]
-IGNORED = {".git", "__pycache__", ".DS_Store", "node_modules"}
+IGNORED = {".git", ".earnskeep", "__pycache__", ".DS_Store", "node_modules"}
 CHECKS = {"reply_contains", "reply_lacks", "reply_matches", "file_exists", "file_contains", "command"}
 STARTER = '''# Describe a few jobs you actually do. Each one runs with and without the skill.
 # A run passes only if every check in `expect` passes.
@@ -47,6 +47,10 @@ expect = [
 # files = "fixtures/my-project"   # a file or folder copied into each clean workspace
 # tools = ["Bash"]                # extra Claude Code tools; Bash runs commands as you
 '''
+
+
+LIVE: set[subprocess.Popen] = set()  # every child process, so stopping stops them all
+STOP = threading.Event()
 
 
 class Problem(Exception):
@@ -78,6 +82,8 @@ def refuse_outside_links(folder: Path) -> None:
     for item in folder.rglob("*"):
         if item.is_symlink() and not item.resolve().is_relative_to(folder):
             raise Problem(f"{item} links outside its folder, so I won't copy it.")
+        if item.is_symlink() and not item.exists():
+            raise Problem(f"{item} is a broken link. Fix or remove it first.")
 
 
 def load_skill(raw: str) -> dict:
@@ -128,6 +134,9 @@ def load_tasks(raw: str) -> tuple[list[dict], str]:
                 raise Problem(f"{where}: files {t['files']!r} not found.")
             if not source.is_relative_to(file.parent.resolve()):
                 raise Problem(f"{where}: files must sit in the same folder as {file.name}, or below it.")
+            if file.resolve().is_relative_to(source):
+                raise Problem(f"{where}: files can't include {file.name} itself, or Claude would see the answers. "
+                              "Put them in a subfolder.")
             refuse_outside_links(source)
             digest.update(tree_hash(source).encode())
             t["files"] = str(source)
@@ -158,7 +167,6 @@ class Claude:
     """Runs Claude Code headless, with the user's own skills, settings and MCP servers left out."""
 
     def __init__(self) -> None:
-        self.live: set[subprocess.Popen] = set()
         self.exe = shutil.which("claude")
         if not self.exe:
             raise Problem("Claude Code isn't installed (no `claude` on your PATH).")
@@ -170,10 +178,6 @@ class Claude:
             raise Problem(f"`claude --version` failed: {e}")
         return out.split()[0] if out.split() else "unknown"
 
-    def stop(self) -> None:
-        for proc in list(self.live):
-            kill_group(proc)
-
     def __call__(self, prompt: str, cwd: Path, model: str, tools: list[str], timeout: float, budget: float) -> dict:
         settings = {} if "Bash" in tools else {"disableSkillShellExecution": True, "disableAllHooks": True}
         cmd = [self.exe, "-p", "--model", model, "--output-format", "stream-json", "--verbose",
@@ -184,10 +188,8 @@ class Claude:
                "--settings", json.dumps(settings), "--max-budget-usd", str(budget)]
         env = {**os.environ, "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
         start = time.monotonic()
-        proc = subprocess.Popen(cmd, cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace",
-                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                start_new_session=True)
-        self.live.add(proc)
+        proc = start_process(cmd, cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace",
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
             out, err = proc.communicate(prompt, timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -195,12 +197,20 @@ class Claude:
             out, err = proc.communicate()
             return {**parse_stream(out), "status": "timeout", "seconds": time.monotonic() - start}
         finally:
-            self.live.discard(proc)
+            LIVE.discard(proc)
         run = parse_stream(out)
         run["seconds"] = time.monotonic() - start
         if run["status"] == "error" and not run["error"]:
             run["error"] = (err.strip() or f"claude exited with code {proc.returncode}")[-400:]
         return run
+
+
+def start_process(cmd, **options) -> subprocess.Popen:
+    proc = subprocess.Popen(cmd, start_new_session=True, **options)
+    LIVE.add(proc)
+    if STOP.is_set():
+        kill_group(proc)
+    return proc
 
 
 def kill_group(proc: subprocess.Popen) -> None:
@@ -256,14 +266,16 @@ def failed_check(check: dict, reply: str, cwd: Path) -> str | None:
     elif kind == "reply_matches":
         ok = re.search(value, reply) is not None
     elif kind == "command":
-        proc = subprocess.Popen(value, shell=True, cwd=cwd, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        proc = start_process(value, shell=True, cwd=cwd, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             ok = proc.wait(timeout=120) == 0
         except subprocess.TimeoutExpired:
             kill_group(proc)
             proc.wait()
             ok = False
+        finally:
+            LIVE.discard(proc)
     else:
         path = (cwd / (value if kind == "file_exists" else value[0])).resolve()
         ok = path.is_relative_to(cwd.resolve()) and path.is_file()
@@ -331,25 +343,31 @@ def best_chance(tasks: int, runs: int) -> float:
     return 1 / math.comb(2 * runs, runs) ** tasks
 
 
-def judge(runs: list[dict], planned: int) -> dict:
-    names = list(dict.fromkeys(r["task"] for r in runs))
-    rows, strata = [], []
-    for name in names:
+def judge(runs: list[dict], tasks: list[str], each: int) -> dict:
+    """`each` is how many runs per task and side were planned. Missing ones didn't complete."""
+    rows = []
+    for name in tasks:
         side = {arm: [r["passed"] for r in runs if r["task"] == name and r["arm"] == arm and r["passed"] is not None]
                 for arm in ("with", "without")}
         rows.append({"task": name, "with": [sum(side["with"]), len(side["with"])],
                      "without": [sum(side["without"]), len(side["without"])]})
-        strata.append((*rows[-1]["with"], *rows[-1]["without"]))
-    a, n, b, m = (sum(s[i] for s in strata) for i in range(4))
-    better, worse = chances(strata) if strata else (1.0, 1.0)
+    a, n = (sum(r["with"][i] for r in rows) for i in (0, 1))
+    b, m = (sum(r["without"][i] for r in rows) for i in (0, 1))
+    planned = 2 * each * len(tasks)
     lost = planned - n - m
+    better, worse = chances([(*r["with"], *r["without"]) for r in rows])
+    # Runs that didn't complete could have gone either way. A verdict must hold even if they all went against it.
+    sure_better = chances([(r["with"][0], each, r["without"][0] + each - r["without"][1], each) for r in rows])[0]
+    sure_worse = chances([(r["with"][0] + each - r["with"][1], each, r["without"][0], each) for r in rows])[1]
     out = {"verdict": "can't tell", "rows": rows, "with": [a, n], "without": [b, m], "lost": lost}
     if lost > MAX_ERROR_SHARE * planned:
         out["reason"] = f"{lost} of {planned} runs didn't complete, so the comparison isn't fair."
-    elif better <= ALPHA:
-        out |= {"verdict": "helps", "chance": better}
-    elif worse <= ALPHA:
-        out |= {"verdict": "hurts", "chance": worse}
+    elif sure_better <= ALPHA:
+        out |= {"verdict": "helps", "chance": sure_better}
+    elif sure_worse <= ALPHA:
+        out |= {"verdict": "hurts", "chance": sure_worse}
+    elif min(better, worse) <= ALPHA:
+        out["reason"] = f"{lost} runs didn't complete, and they could have changed the answer."
     elif a == n and b == m:
         out["reason"] = "Every run passed without the skill too. Try harder tasks, or you may not need it."
     elif a == b == 0:
@@ -395,6 +413,8 @@ def show(record: dict) -> None:
         before, after = average(runs, "without", key), average(runs, "with", key)
         if before is not None and after is not None:
             print(f"  {label + ' per run':<15} {fmt.format(before)} without, {fmt.format(after)} with")
+    if blank := sum(r["passed"] is not None and r["cost"] is None for r in runs):
+        print(f"  {blank} runs gave no token or cost figures (usually timeouts), so those averages leave them out.")
     misses = dict.fromkeys(f"{r['task']} ({r['arm']}): {r['why']}" for r in runs if r["passed"] is False)
     if misses:
         print("\n  Why runs failed")
@@ -433,6 +453,8 @@ def cmd_run(args, runner=None) -> None:
     for t in tasks:
         if "files" in t and (Path(t["files"]) / ".claude" / "skills" / skill["name"]).exists():
             raise Problem(f"Task {t['name']!r}: its files already contain this skill, so there is no fair 'without' side.")
+    if Path(args.tasks).resolve().is_relative_to(skill["path"]):
+        raise Problem(f"Keep {args.tasks} outside the skill's folder, or Claude would see the answers.")
     count = len(tasks) * args.runs * 2
     print(f"{skill['name']}: {len(tasks)} task{'s' * (len(tasks) != 1)} x {args.runs} runs x 2 (with, without) "
           f"= {count} Claude runs on {args.model}")
@@ -458,33 +480,41 @@ def cmd_run(args, runner=None) -> None:
             for arm in (("with", "without") if i % 2 else ("without", "with"))]
     runs: list[dict] = []
     lock, halt = threading.Lock(), threading.Event()
+    STOP.clear()
 
     def work(job) -> None:
-        if halt.is_set():
+        if halt.is_set() or STOP.is_set():
             return
         task, arm = job
-        run = one_run(runner, task, skill if arm == "with" else None, args)
+        try:
+            run = one_run(runner, task, skill if arm == "with" else None, args)
+        except Exception as e:  # one broken run must not throw away the finished, paid ones
+            run = {"passed": None, "error": f"{type(e).__name__}: {e}"[:400], "reply": "", "opened": False,
+                   "status": "error", "model": None, "cost": None, "tokens": None, "seconds": 0.0}
         with lock:
-            if halt.is_set() and run["passed"] is None:
-                return  # killed by Ctrl-C
+            if STOP.is_set():
+                return  # cut off partway, so it says nothing
             runs.append({"task": task["name"], "arm": arm, **run})
             mark = {True: "pass", False: "fail", None: "error"}[run["passed"]]
             print(f"  [{len(runs)}/{count}] {task['name']}, {arm} skill: {mark} ({run['seconds']:.1f}s)", flush=True)
             if len(runs) >= 2 and all(r["passed"] is None for r in runs[-2:]):
                 halt.set()  # two errors in a row: stop spending
 
-    interrupted = False
+    # Closing the terminal or killing the tool ends the same way as Ctrl-C: stop every run, save what finished.
+    if threading.current_thread() is threading.main_thread():
+        for name in ("SIGTERM", "SIGHUP"):
+            if hasattr(signal, name):
+                signal.signal(getattr(signal, name), signal.default_int_handler)
     with ThreadPoolExecutor(args.jobs) as pool:
-        futures = [pool.submit(work, j) for j in jobs]
         try:
-            for f in futures:
+            for f in [pool.submit(work, j) for j in jobs]:
                 f.result()
         except BaseException as e:
-            halt.set()
-            getattr(runner, "stop", lambda: None)()
+            STOP.set()
+            for proc in list(LIVE):
+                kill_group(proc)
             if not isinstance(e, KeyboardInterrupt):
                 raise
-            interrupted = True
     if not runs:
         raise Problem("Stopped before any run finished.")
     order = {t["name"]: i for i, t in enumerate(tasks)}
@@ -495,7 +525,7 @@ def cmd_run(args, runner=None) -> None:
     record = {"earnskeep": VERSION, "date": datetime.now().astimezone().isoformat(),
               "skill": skill, "tasks_file": Path(args.tasks).name, "tasks_hash": tasks_hash,
               "model_asked": args.model, "model": ", ".join(models) or "unknown", "claude_version": version,
-              "planned": count, "result": judge(runs, count), "runs": runs}
+              "planned": count, "result": judge(runs, list(order), args.runs), "runs": runs}
     if len(models) > 1:
         record["result"] |= {"verdict": "can't tell", "reason": "The model changed partway through."}
         record["result"].pop("chance", None)
@@ -503,10 +533,10 @@ def cmd_run(args, runner=None) -> None:
     folder.mkdir(exist_ok=True)
     out = folder / f"{skill['name']}-{datetime.now():%Y%m%d-%H%M%S-%f}.json"
     out.write_text(json.dumps(record, indent=1, ensure_ascii=False), encoding="utf-8")
+    if STOP.is_set():
+        raise Problem(f"Stopped early. The {len(runs)} finished runs are saved in .earnskeep/{out.name}")
     show(record)
     print(f"\n  Every reply is saved in .earnskeep/{out.name}")
-    if interrupted:
-        raise Problem("Stopped early.")
 
 
 def cmd_status(args, runner=None) -> None:
@@ -515,7 +545,7 @@ def cmd_status(args, runner=None) -> None:
     for file in folder.glob("*.json"):
         try:
             rec = json.loads(file.read_text(encoding="utf-8"))
-            key = (rec["skill"]["path"], rec["model_asked"])
+            key = (rec["skill"]["path"], rec["model_asked"], rec["tasks_file"])
             rec["result"]["verdict"], rec["claude_version"], rec["tasks_hash"], rec["model"], rec["skill"]["hash"]
             if key not in latest or datetime.fromisoformat(rec["date"]) >= datetime.fromisoformat(latest[key]["date"]):
                 latest[key] = rec
@@ -533,7 +563,7 @@ def cmd_status(args, runner=None) -> None:
         for m in asked:
             with tempfile.TemporaryDirectory(prefix="earnskeep-") as tmp:
                 now_model[m] = runner("Reply with: ok", Path(tmp), m, [], 60, 0.05)["model"]
-    for rec in sorted(latest.values(), key=lambda r: (r["skill"]["name"], r["model_asked"])):
+    for rec in sorted(latest.values(), key=lambda r: (r["skill"]["name"], r["model_asked"], r["tasks_file"])):
         due = []
         try:
             if load_skill(str(folder.parent / rec["skill"]["path"]))["hash"] != rec["skill"]["hash"]:
@@ -554,7 +584,8 @@ def cmd_status(args, runner=None) -> None:
             elif current != rec["model"]:
                 due.append(f"{rec['model_asked']} is now {current}, not {rec['model']}")
         state = paint("RE-TEST", "1;33") if due else paint("current", "32")
-        print(f"{state}  {rec['skill']['name']}: {rec['result']['verdict']} on {rec['model']}, tested {rec['date'][:10]}")
+        print(f"{state}  {rec['skill']['name']}: {rec['result']['verdict']} on {rec['model']}, tested {rec['date'][:10]}"
+              + (f" with {rec['tasks_file']}" if rec["tasks_file"] != "earnskeep.toml" else ""))
         for reason in due:
             print(f"         {reason}")
     if not args.check_model:
