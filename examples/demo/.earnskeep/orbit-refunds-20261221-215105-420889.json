@@ -1,0 +1,222 @@
+{
+ "earnskeep": "0.1.0",
+ "date": "2026-12-21T21:51:05.420595-08:00",
+ "skill": {
+  "name": "orbit-refunds",
+  "path": "skills/orbit-refunds",
+  "hash": "2ad2861081c5d45e816d94614b9daba78169faa516132b4175a3333cb7babcec"
+ },
+ "tasks_file": "earnskeep.toml",
+ "tasks_hash": "cfaee2d6386bc07447540ed242d23ba30964bbc8b94699a9f10e45cefb7012ef",
+ "model_asked": "haiku",
+ "model": "claude-haiku-5-5",
+ "claude_version": "2.1.346",
+ "planned": 12,
+ "result": {
+  "verdict": "helps",
+  "rows": [
+   {
+    "task": "refund window",
+    "with": [
+     3,
+     3
+    ],
+    "without": [
+     0,
+     3
+    ]
+   },
+   {
+    "task": "broken lamp code",
+    "with": [
+     3,
+     3
+    ],
+    "without": [
+     0,
+     3
+    ]
+   }
+  ],
+  "with": [
+   6,
+   6
+  ],
+  "without": [
+   0,
+   6
+  ],
+  "lost": 0,
+  "chance": 0.0025
+ },
+ "runs": [
+  {
+   "task": "refund window",
+   "arm": "with",
+   "status": "done",
+   "reply": "The refund window is 47 days from delivery, so the customer's 40 days is within it with 7 days left; use code ORB-7K if the lamp arrived broken or ORB-2M if they changed their mind.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00160489,
+   "tokens": 21739,
+   "opened": true,
+   "seconds": 3.7192360420012847,
+   "passed": true,
+   "why": null
+  },
+  {
+   "task": "refund window",
+   "arm": "with",
+   "status": "done",
+   "reply": "The refund window is 47 days from delivery, so this customer at 40 days is still eligible; use refund code ORB-7K if the lamp arrived broken or ORB-2M if they changed their mind.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00129115,
+   "tokens": 21902,
+   "opened": true,
+   "seconds": 4.1045818330021575,
+   "passed": true,
+   "why": null
+  },
+  {
+   "task": "refund window",
+   "arm": "with",
+   "status": "done",
+   "reply": "The refund window is 47 days from delivery, so a lamp received 40 days ago is still eligible: use refund code ORB-7K if it arrived broken or ORB-2M if the customer changed their mind.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00118636,
+   "tokens": 21781,
+   "opened": true,
+   "seconds": 3.5179195829987293,
+   "passed": true,
+   "why": null
+  },
+  {
+   "task": "refund window",
+   "arm": "without",
+   "status": "done",
+   "reply": "I couldn't find the Orbit Lamps refund window: the project directory has no mention of \"refund,\" so I can't say whether a 40-day-old lamp is still eligible.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.0015645100000000003,
+   "tokens": 21536,
+   "opened": false,
+   "seconds": 3.6477076249975653,
+   "passed": false,
+   "why": "reply_contains '47'"
+  },
+  {
+   "task": "refund window",
+   "arm": "without",
+   "status": "done",
+   "reply": "I couldn't find Orbit Lamps' refund policy in the project folder (a search for \"refund\" returned nothing), so I can't say how many days the window is, and a 40-day-old lamp may or may not be eligible.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00123949,
+   "tokens": 21676,
+   "opened": false,
+   "seconds": 3.895411834000697,
+   "passed": false,
+   "why": "reply_contains '47'"
+  },
+  {
+   "task": "refund window",
+   "arm": "without",
+   "status": "done",
+   "reply": "I couldn't find Orbit Lamps' refund window in the project files (a search for \"refund\" returned no matches), so I can't say whether a 40-day-old lamp is eligible without the policy document or a number you can share.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00115469,
+   "tokens": 21597,
+   "opened": false,
+   "seconds": 3.296588791999966,
+   "passed": false,
+   "why": "reply_contains '47'"
+  },
+  {
+   "task": "broken lamp code",
+   "arm": "with",
+   "status": "done",
+   "reply": "Enter `ORB-7K` for an Orbit Lamps order that arrived broken.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00114773,
+   "tokens": 21577,
+   "opened": true,
+   "seconds": 2.691699457998766,
+   "passed": true,
+   "why": null
+  },
+  {
+   "task": "broken lamp code",
+   "arm": "with",
+   "status": "done",
+   "reply": "The refund code for a broken-on-arrival Orbit Lamps order is ORB-7K, and the refund window is 47 days from delivery.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00112411,
+   "tokens": 21671,
+   "opened": true,
+   "seconds": 2.972237624999252,
+   "passed": true,
+   "why": null
+  },
+  {
+   "task": "broken lamp code",
+   "arm": "with",
+   "status": "done",
+   "reply": "The refund code for an Orbit Lamps order that arrived broken is `ORB-7K`, and the refund window is 47 days from delivery.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00110421,
+   "tokens": 21600,
+   "opened": true,
+   "seconds": 2.8194222080019244,
+   "passed": true,
+   "why": null
+  },
+  {
+   "task": "broken lamp code",
+   "arm": "without",
+   "status": "done",
+   "reply": "I couldn't find any Orbit Lamps refund code in this project, so please check the refund instructions in the Orbit Lamps order confirmation email or on their support page, or send me the document that has them and I'll pull out the code.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00161319,
+   "tokens": 21651,
+   "opened": false,
+   "seconds": 4.1051480829992215,
+   "passed": false,
+   "why": "reply_contains 'ORB-7K'"
+  },
+  {
+   "task": "broken lamp code",
+   "arm": "without",
+   "status": "done",
+   "reply": "I couldn't find a refund code for Orbit Lamps in the project files (searching for \"Orbit Lamps\" and \"refund\" returned nothing), so check the Orbit Lamps order page, the supplier's returns policy, or the person who manages refunds for the code.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00121166,
+   "tokens": 21731,
+   "opened": false,
+   "seconds": 3.76463212499948,
+   "passed": false,
+   "why": "reply_contains 'ORB-7K'"
+  },
+  {
+   "task": "broken lamp code",
+   "arm": "without",
+   "status": "done",
+   "reply": "I couldn't find a refund code for Orbit Lamps: the working directory is empty and has no reference to Orbit Lamps or refund codes, so please check the vendor's returns page or your order-management system, or send me the document that lists them.",
+   "error": "",
+   "model": "claude-haiku-5-5",
+   "cost": 0.00136168,
+   "tokens": 32654,
+   "opened": false,
+   "seconds": 4.369573459000094,
+   "passed": false,
+   "why": "reply_contains 'ORB-7K'"
+  }
+ ]
+}

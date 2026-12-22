@@ -343,14 +343,14 @@ def judge(runs: list[dict], planned: int) -> dict:
     elif a == n and b == m:
         out["reason"] = "Every run passed without the skill too. Try harder tasks, or you may not need it."
     elif a == b == 0:
-        out["reason"] = "No run passed either way. Check that your `expect` rules are right."
+        out["reason"] = "No run passed either way. The skill didn't get these tasks done, or your `expect` rules are off."
     else:
         out["reason"] = f"A gap like this could easily be luck ({percent(min(better, worse))} if the skill did nothing)."
     return out
 
 
 def percent(p: float) -> str:
-    return "under 0.1%" if p < 0.001 else f"{p * 100:.1f}%"
+    return "under 0.1%" if p < 0.001 else f"{p * 100:.2g}%"
 
 
 # ---------- output ----------
@@ -477,15 +477,17 @@ def cmd_run(args, runner=None) -> None:
         raise Problem("Stopped before any run finished.")
     order = {t["name"]: i for i, t in enumerate(tasks)}
     runs.sort(key=lambda r: (order[r["task"]], r["arm"]))
+    home = Path(args.tasks).resolve().parent
+    skill = {**skill, "path": os.path.relpath(skill["path"], home)}  # no home folder in a file people may share
     models = sorted({r["model"] for r in runs if r["model"]})
     record = {"earnskeep": VERSION, "date": datetime.now().astimezone().isoformat(),
-              "skill": skill, "tasks_file": str(Path(args.tasks).resolve()), "tasks_hash": tasks_hash,
+              "skill": skill, "tasks_file": Path(args.tasks).name, "tasks_hash": tasks_hash,
               "model_asked": args.model, "model": ", ".join(models) or "unknown", "claude_version": version,
               "planned": count, "result": judge(runs, count), "runs": runs}
     if len(models) > 1:
         record["result"] |= {"verdict": "can't tell", "reason": "The model changed partway through."}
         record["result"].pop("chance", None)
-    folder = Path(args.tasks).resolve().parent / ".earnskeep"
+    folder = home / ".earnskeep"
     folder.mkdir(exist_ok=True)
     out = folder / f"{skill['name']}-{datetime.now():%Y%m%d-%H%M%S-%f}.json"
     out.write_text(json.dumps(record, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -522,12 +524,12 @@ def cmd_status(args, runner=None) -> None:
     for rec in sorted(latest.values(), key=lambda r: (r["skill"]["name"], r["model_asked"])):
         due = []
         try:
-            if load_skill(rec["skill"]["path"])["hash"] != rec["skill"]["hash"]:
+            if load_skill(str(folder.parent / rec["skill"]["path"]))["hash"] != rec["skill"]["hash"]:
                 due.append("the skill changed")
         except Problem:
             due.append("the skill is gone from where it was tested")
         try:
-            if load_tasks(rec["tasks_file"])[1] != rec["tasks_hash"]:
+            if load_tasks(str(folder.parent / rec["tasks_file"]))[1] != rec["tasks_hash"]:
                 due.append("your tasks changed")
         except Problem:
             due.append("your tasks file is missing or broken")

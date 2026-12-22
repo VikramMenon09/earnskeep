@@ -238,6 +238,10 @@ class Status(Base):
     def status(self, *extra, **kw):
         return self.cli("status", *extra, runner=FakeRunner(lambda p, has, n: "ok", **kw))[1]
 
+    def test_results_hold_no_absolute_paths(self):
+        for file in (self.dir / ".earnskeep").glob("*.json"):
+            self.assertNotIn(str(self.dir), file.read_text())
+
     def test_current(self):
         self.assertIn("current  my-skill: helps on model-1", self.status())
 
